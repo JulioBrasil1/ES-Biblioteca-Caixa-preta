@@ -85,4 +85,44 @@ class FilaReservasTest {
 
         assertEquals(Optional.of("Carlos"), fila.proximo());
     }
+
+    // TDD08 - R3: professores sao atendidos na ordem de chegada.
+    @Test
+    void professoresDevemSerAtendidosNaOrdemDeChegada() {
+        FilaReservas fila = new FilaReservas();
+
+        fila.reservar("Carlos", TipoUsuario.PROFESSOR);
+        fila.reservar("Daniel", TipoUsuario.PROFESSOR);
+        fila.reservar("Eduardo", TipoUsuario.PROFESSOR);
+
+        assertEquals(Optional.of("Carlos"), fila.proximo());
+        assertEquals(Optional.of("Daniel"), fila.proximo());
+        assertEquals(Optional.of("Eduardo"), fila.proximo());
+
+        assertEquals(0, fila.tamanho());
+        assertEquals(Optional.empty(), fila.proximo());
+    }
+
+    // TDD09 - R3: prioridade preserva a ordem de cada categoria.
+    @Test
+    void prioridadeDevePreservarOrdemDeChegadaDasCategorias() {
+        FilaReservas fila = new FilaReservas();
+
+        fila.reservar("Ana", TipoUsuario.ALUNO);
+        fila.reservar("Carlos", TipoUsuario.PROFESSOR);
+        fila.reservar("Bruno", TipoUsuario.ALUNO);
+        fila.reservar("Daniel", TipoUsuario.PROFESSOR);
+        fila.reservar("Eva", TipoUsuario.ALUNO);
+
+        assertEquals(5, fila.tamanho());
+
+        assertEquals(Optional.of("Carlos"), fila.proximo());
+        assertEquals(Optional.of("Daniel"), fila.proximo());
+        assertEquals(Optional.of("Ana"), fila.proximo());
+        assertEquals(Optional.of("Bruno"), fila.proximo());
+        assertEquals(Optional.of("Eva"), fila.proximo());
+
+        assertEquals(0, fila.tamanho());
+        assertEquals(Optional.empty(), fila.proximo());
+    }
 }
