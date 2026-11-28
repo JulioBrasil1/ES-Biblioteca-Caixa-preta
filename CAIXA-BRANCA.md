@@ -1709,7 +1709,7 @@ if (retirada.getDayOfWeek() == DayOfWeek.SUNDAY) {
 
 **Causa identificada:**
 
-A condição verifica o dia da semana da data de retirada, representada pela variável `retirada`, em vez de verificar o dia da semana da data calculada de devolução.
+A condição verifica o dia da semana da data de retirada, representada pela variável `retirada`, em vez de verificar o dia da semana da data calculada de devolução, representada pela variável `devolucao`.
 
 A especificação determina que o ajuste seja realizado quando a devolução estiver prevista para um domingo, independentemente do dia da retirada.
 
@@ -1718,24 +1718,45 @@ A especificação determina que o ajuste seja realizado quando a devolução est
 - Uma devolução calculada para domingo pode não ser transferida para segunda-feira.
 - Uma devolução calculada para outro dia da semana pode receber um dia adicional indevidamente quando a retirada ocorre em um domingo.
 
-**Exemplo derivado da análise estrutural:**
+**Evidência experimental 1 — Ausência de ajuste obrigatório:**
 
 - Tipo de usuário: PROFESSOR.
 - Data de retirada: 02/10/2026, sexta-feira.
 - Prazo: 30 dias.
 - Data inicialmente calculada: 01/11/2026, domingo.
 - Resultado esperado: 02/11/2026, segunda-feira.
-- Resultado previsto pela implementação atual: 01/11/2026.
+- Resultado obtido: 01/11/2026, domingo.
+- Teste: `devolucaoNoDomingoDeveIrParaSegunda`.
+- Situação: Falha confirmada.
+
+**Evidência experimental 2 — Ajuste indevido:**
+
+- Tipo de usuário: PROFESSOR.
+- Data de retirada: 01/11/2026, domingo.
+- Prazo: 30 dias.
+- Data inicialmente calculada: 01/12/2026, terça-feira.
+- Resultado esperado: 01/12/2026, terça-feira.
+- Resultado obtido: 02/12/2026, quarta-feira.
+- Teste: `retiradaNoDomingoComDevolucaoNaTercaDeveManterData`.
+- Situação: Falha confirmada.
 
 **Classificação:** utilização de variável incorreta em uma condição.
 
 **Observação sobre a evidência da Fase 1:**
 
-Foi identificada uma inconsistência entre as datas registradas no arquivo `DEFEITOS.md` e o caso de teste originalmente utilizado para demonstrar esse defeito.
+Durante a análise estrutural, foi identificada uma inconsistência entre as datas registradas no arquivo `DEFEITOS.md` e os casos de teste originalmente utilizados para demonstrar esse defeito.
 
-A análise do código-fonte confirma a existência do problema, mas a evidência experimental original necessita de revisão.
+Os casos inconsistentes foram revisados e um teste complementar foi adicionado durante a Fase 2.
 
-A correção dos casos de teste e a atualização dos respectivos registros serão realizadas separadamente, preservando o histórico da Fase 1.
+A execução realizada em 28/11/2026 confirmou experimentalmente as duas manifestações do defeito, validando a causa identificada por meio da análise do código-fonte.
+
+As duas manifestações foram mantidas sob o mesmo identificador, Defeito 02, pois possuem a mesma causa interna.
+
+Os detalhes da revisão, os casos de teste modificados e os resultados das novas execuções estão documentados na seção 6.13.
+
+Os arquivos `PLANO-DE-TESTES.md` e `DEFEITOS.md` foram atualizados, preservando o histórico original da Fase 1 no Git.
+
+O código-fonte de produção permaneceu inalterado.
 
 #### Defeito 03 — Data de devolução incorreta para visitantes
 
@@ -2340,6 +2361,126 @@ A cobertura estrutural de 100% obtida inicialmente não impediu a existência de
 Portanto, os testes de caixa-preta e caixa-branca são complementares: enquanto os primeiros identificam divergências entre o comportamento esperado e o observado, os segundos permitem investigar a estrutura interna e elaborar casos direcionados às causas das falhas.
 
 O código-fonte de produção foi preservado integralmente, conforme as orientações da atividade.
+
+### 6.13. Revisão e validação dos testes de dataDevolucao
+
+#### 6.13.1. Objetivo
+
+Durante a análise das causas dos defeitos, foram identificadas inconsistências nos casos de teste de `dataDevolucao` elaborados na Fase 1.
+
+A revisão teve como objetivo garantir que os resultados esperados fossem definidos corretamente a partir da especificação, evitando atribuir à implementação falhas decorrentes de erros nos próprios testes.
+
+#### 6.13.2. Inconsistências identificadas
+
+| Teste original | Retirada | Data após 14 dias | Resultado esperado original | Problema |
+|---|---|---|---|---|
+| devolucaoNoSabadoDeveSerMantida | 30/10/2026 | 13/11/2026 | 13/11/2026 | A data calculada era sexta-feira |
+| devolucaoNoDomingoDeveIrParaSegunda | 31/10/2026 | 14/11/2026 | 16/11/2026 | A data calculada era sábado e não deveria ser adiada |
+| devolucaoNaSegundaDeveSerMantida | 01/11/2026 | 15/11/2026 | 16/11/2026 | A data calculada era domingo, não segunda-feira |
+
+O segundo caso apresentava um resultado esperado incorreto, enquanto os demais não representavam adequadamente as situações descritas em seus nomes.
+
+Consequentemente, a evidência original do Defeito 02 precisava ser revisada.
+
+#### 6.13.3. Relação com a estrutura interna
+
+A análise de caixa-branca demonstrou que a condição responsável pelo ajuste da data utiliza a variável `retirada` em vez da variável `devolucao`.
+
+Para usuários do tipo ALUNO, o prazo de 14 dias corresponde exatamente a duas semanas. Dessa forma, a retirada e a devolução inicialmente calculada ocorrem no mesmo dia da semana.
+
+Essa característica pode mascarar a utilização incorreta da variável.
+
+Para usuários do tipo PROFESSOR, o prazo de 30 dias permite diferenciar os dias da semana da retirada e da devolução, tornando possível isolar o defeito.
+
+#### 6.13.4. Casos revisados e complementares
+
+| Teste | Tipo | Retirada | Esperado | Obtido | Resultado |
+|---|---|---|---|---|---|
+| devolucaoNoSabadoDeveSerMantida | ALUNO | 31/10/2026 | 14/11/2026 | 14/11/2026 | Aprovado |
+| devolucaoNoDomingoDeveIrParaSegunda | PROFESSOR | 02/10/2026 | 02/11/2026 | 01/11/2026 | Falha |
+| devolucaoNaSegundaDeveSerMantida | ALUNO | 09/11/2026 | 23/11/2026 | 23/11/2026 | Aprovado |
+| retiradaNoDomingoComDevolucaoNaTercaDeveManterData | PROFESSOR | 01/11/2026 | 01/12/2026 | 02/12/2026 | Falha |
+
+Os três primeiros casos substituíram os testes inconsistentes.
+
+O quarto caso foi adicionado como teste complementar, direcionado à segunda manifestação do Defeito 02.
+
+#### 6.13.5. Confirmação experimental do Defeito 02
+
+As duas falhas observadas confirmam comportamentos distintos decorrentes da mesma causa interna.
+
+**Manifestação 1 — Ausência de ajuste obrigatório**
+
+- Retirada: sexta-feira, 02/10/2026.
+- Prazo: 30 dias.
+- Devolução inicialmente calculada: domingo, 01/11/2026.
+- Resultado esperado: segunda-feira, 02/11/2026.
+- Resultado obtido: domingo, 01/11/2026.
+
+**Manifestação 2 — Ajuste indevido**
+
+- Retirada: domingo, 01/11/2026.
+- Prazo: 30 dias.
+- Devolução inicialmente calculada: terça-feira, 01/12/2026.
+- Resultado esperado: terça-feira, 01/12/2026.
+- Resultado obtido: quarta-feira, 02/12/2026.
+
+As duas manifestações foram confirmadas experimentalmente em 28/11/2026.
+
+Não foi criado um novo registro de defeito, pois ambas decorrem da utilização incorreta da variável na mesma condição.
+
+#### 6.13.6. Resultado da execução seletiva
+
+| Indicador | Quantidade |
+|---|---:|
+| Testes executados | 9 |
+| Aprovados | 6 |
+| Falhas | 3 |
+| Erros de execução | 0 |
+| Ignorados | 0 |
+
+As três falhas correspondem a duas manifestações do Defeito 02 e uma manifestação do Defeito 03.
+
+#### 6.13.7. Resultado da suíte completa após a revisão
+
+A suíte completa foi executada utilizando o comando `mvn clean test`.
+
+| Classe | Testes executados | Aprovados | Falhas | Erros | Ignorados |
+|---|---:|---:|---:|---:|---:|
+| ExemploTest | 1 | 1 | 0 | 0 | 0 |
+| RegrasBibliotecaTest | 106 | 64 | 42 | 0 | 0 |
+| RegrasBibliotecaCaixaBrancaTest | 23 | 11 | 12 | 0 | 0 |
+| **Total** | **130** | **76** | **54** | **0** | **0** |
+
+O Maven concluiu a execução com `BUILD SUCCESS`, pois o projeto está configurado para não interromper a construção em decorrência de falhas nos testes.
+
+#### 6.13.8. Comparação com os resultados anteriores
+
+| Etapa | Testes executados | Aprovados | Falhas |
+|---|---:|---:|---:|
+| Suíte original da Fase 1 | 106 | 65 | 41 |
+| Após testes complementares de multaCentavos | 112 | 66 | 46 |
+| Após testes complementares de podeRenovar | 119 | 73 | 46 |
+| Após testes complementares de multaTotalCentavos | 129 | 76 | 53 |
+| Após revisão de dataDevolucao | 130 | 76 | 54 |
+
+Ao longo da Fase 2, foram adicionados 23 testes na classe de caixa-branca e um teste complementar na classe original.
+
+Também foram revisados três testes existentes, sem alterar a quantidade desses três casos.
+
+O aumento na quantidade de falhas não representa uma regressão do código de produção, pois sua implementação permaneceu inalterada. Representa a ampliação da suíte e a identificação de comportamentos incorretos por meio de casos de teste mais direcionados.
+
+#### 6.13.9. Conclusão da revisão
+
+A revisão demonstrou que a qualidade dos casos de teste é tão importante quanto a cobertura estrutural.
+
+Um teste pode executar determinada instrução ou ramificação e, ainda assim, não verificar corretamente o comportamento especificado.
+
+A análise de caixa-branca permitiu identificar situações nas quais o defeito era mascarado, corrigir inconsistências nos resultados esperados e elaborar uma evidência complementar.
+
+Os arquivos `PLANO-DE-TESTES.md` e `DEFEITOS.md` foram atualizados para refletir os casos revisados.
+
+O histórico da Fase 1 foi preservado, e nenhuma alteração foi realizada no código-fonte de produção.
 
 ## 7. Comparação entre cobertura inicial e final
 

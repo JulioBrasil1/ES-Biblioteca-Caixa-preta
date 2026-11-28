@@ -21,7 +21,7 @@ O método recebe um valor do enum `TipoUsuario`. Foram identificadas três class
 
 ## Método: dataDevolucao(LocalDate retirada, TipoUsuario tipo)
 
-**Técnicas:** Partição de equivalência e análise de valores-limite.
+**Técnicas:** Partição de equivalência e análise de valores-limite, complementadas pela análise estrutural realizada na Fase 2.
 
 ### Classes de equivalência
 
@@ -43,13 +43,54 @@ O método recebe um valor do enum `TipoUsuario`. Foram identificadas três class
 
 **Critério de aprovação:** A data calculada deve corresponder ao prazo definido para o tipo de usuário, com adiamento somente quando a devolução cair em domingo.
 
-**Resultado da execução:** Foram executados oito testes,
-dos quais seis passaram e dois falharam.
+### Resultado histórico da Fase 1
 
-**Defeitos identificados:**
-- Ajuste incorreto da devolução quando a data calculada cai em domingo.
-- Data de devolução incorreta para visitantes, possivelmente
-  relacionada ao defeito encontrado em prazoDias.
+Foram executados oito testes, dos quais seis passaram e dois falharam.
+
+Durante a Fase 2, verificou-se que um dos testes com falha possuía um resultado esperado incorreto e que outros dois casos não representavam adequadamente os dias da semana indicados em seus nomes.
+
+Os resultados históricos foram preservados, mas a evidência inconsistente não deve ser utilizada isoladamente para comprovar um defeito da implementação.
+
+### Revisão dos casos de teste na Fase 2
+
+A análise estrutural identificou que a implementação verifica o dia da retirada, em vez do dia da devolução.
+
+Foram revisados três testes existentes e adicionado um caso complementar.
+
+A utilização do tipo PROFESSOR permite diferenciar o dia da semana da retirada do dia da semana da devolução, pois seu prazo de 30 dias não corresponde a um número inteiro de semanas.
+
+### Casos de teste após a revisão
+
+| Teste | Tipo | Retirada | Esperado | Obtido | Resultado |
+|---|---|---|---|---|---|
+| alunoDeveDevolverApos14Dias | ALUNO | 02/11/2026 | 16/11/2026 | 16/11/2026 | Aprovado |
+| professorDeveDevolverApos30Dias | PROFESSOR | 02/11/2026 | 02/12/2026 | 02/12/2026 | Aprovado |
+| visitanteDeveDevolverApos7Dias | VISITANTE | 02/11/2026 | 09/11/2026 | 12/11/2026 | Falha |
+| devolucaoNoSabadoDeveSerMantida | ALUNO | 31/10/2026 | 14/11/2026 | 14/11/2026 | Aprovado |
+| devolucaoNoDomingoDeveIrParaSegunda | PROFESSOR | 02/10/2026 | 02/11/2026 | 01/11/2026 | Falha |
+| devolucaoNaSegundaDeveSerMantida | ALUNO | 09/11/2026 | 23/11/2026 | 23/11/2026 | Aprovado |
+| retiradaNoDomingoComDevolucaoNaTercaDeveManterData | PROFESSOR | 01/11/2026 | 01/12/2026 | 02/12/2026 | Falha |
+| retiradaNulaDeveLancarExcecao | ALUNO | null | IllegalArgumentException | IllegalArgumentException | Aprovado |
+| tipoNuloEmDataDevolucaoDeveLancarExcecao | null | 02/11/2026 | IllegalArgumentException | IllegalArgumentException | Aprovado |
+
+### Resultado da execução após a revisão
+
+**Data da execução:** 28/11/2026.
+
+| Indicador | Quantidade |
+|---|---:|
+| Testes executados | 9 |
+| Testes aprovados | 6 |
+| Falhas | 3 |
+| Erros de execução | 0 |
+| Testes ignorados | 0 |
+
+### Defeitos confirmados
+
+- **Defeito 02:** Ajuste incorreto da devolução no domingo, confirmado por dois casos de teste distintos.
+- **Defeito 03:** Data de devolução incorreta para visitantes, decorrente do prazo incorreto retornado pelo método `prazoDias` (Defeito 01).
+
+A revisão aprimorou a qualidade dos casos de teste e confirmou as causas identificadas durante a análise de caixa-branca, sem modificar o código-fonte de produção.
 
 ## Método: limiteEmprestimos(TipoUsuario tipo)
 

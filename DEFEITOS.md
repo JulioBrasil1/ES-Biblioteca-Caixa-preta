@@ -17,16 +17,49 @@
 
 ### Defeito 02 — Ajuste incorreto da devolução no domingo
 
-- **Fase:** 1 — Caixa-preta
+- **Fase:** Identificado na Fase 1 e revisado na Fase 2.
 - **Método:** `dataDevolucao`
-- **Entrada:** `LocalDate.of(2026, 11, 1)`, `TipoUsuario.ALUNO`
-- **Resultado esperado:** 16/11/2026
-- **Resultado obtido:** 14/11/2026
-- **Técnica:** Análise de valor-limite
-- **Limite analisado:** Data calculada de devolução em domingo, entre sábado e segunda-feira
-- **Teste:** `devolucaoNoDomingoDeveIrParaSegunda`
+- **Técnicas:** Análise de valores-limite e análise estrutural de caixa-branca.
+- **Situação:** Defeito confirmado experimentalmente.
 
-**Descrição:** A data calculada inicialmente é domingo, 15/11/2026. A especificação determina que a devolução seja transferida para segunda-feira, 16/11/2026. Entretanto, o sistema retorna sábado, 14/11/2026.
+#### Evidências revisadas na Fase 2
+
+| Tipo | Data de retirada | Devolução inicialmente calculada | Esperado | Obtido |
+|---|---|---|---|---|
+| PROFESSOR | 02/10/2026 | 01/11/2026 (domingo) | 02/11/2026 | 01/11/2026 |
+| PROFESSOR | 01/11/2026 | 01/12/2026 (terça-feira) | 01/12/2026 | 02/12/2026 |
+
+**Testes responsáveis:**
+
+- `devolucaoNoDomingoDeveIrParaSegunda`
+- `retiradaNoDomingoComDevolucaoNaTercaDeveManterData`
+
+**Descrição:** A especificação determina que a data de devolução seja adiada em um dia somente quando a data calculada cair em domingo.
+
+No primeiro caso, o sistema mantém a devolução no domingo, quando deveria transferi-la para segunda-feira.
+
+No segundo caso, o sistema adiciona um dia indevidamente a uma devolução prevista para terça-feira, pois a retirada ocorreu em um domingo.
+
+#### Causa identificada na análise de caixa-branca
+
+A implementação verifica o dia da semana da variável `retirada`, em vez de verificar o dia da semana da variável `devolucao`.
+
+Essa utilização incorreta da variável provoca duas manifestações do mesmo defeito:
+
+- Ausência de ajuste quando a devolução ocorre no domingo, mas a retirada não.
+- Ajuste indevido quando a retirada ocorre no domingo, mas a devolução não.
+
+#### Revisão da evidência original
+
+Durante a Fase 2, foi identificada uma inconsistência nas datas utilizadas nos testes originais da Fase 1.
+
+Os casos foram revisados para garantir que os resultados esperados correspondam corretamente à especificação.
+
+A evidência original com resultado esperado incorreto foi substituída por um caso válido, e um teste complementar foi adicionado para demonstrar a segunda manifestação do defeito.
+
+A execução realizada em 28/11/2026 confirmou as duas falhas descritas nesta seção.
+
+O código-fonte de produção não foi alterado. O histórico original da Fase 1 permanece preservado no Git.
 
 ### Defeito 03 — Data de devolução incorreta para visitantes
 

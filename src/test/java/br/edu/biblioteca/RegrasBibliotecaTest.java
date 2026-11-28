@@ -74,12 +74,14 @@ class RegrasBibliotecaTest {
             regras.dataDevolucao(retirada, TipoUsuario.VISITANTE));
     }
 
+
     // Análise de valores-limite: sábado, domingo e segunda
+    // Casos revisados durante a Fase 2.
 
     @Test
     void devolucaoNoSabadoDeveSerMantida() {
-        LocalDate retirada = LocalDate.of(2026, 10, 30);
-        LocalDate esperado = LocalDate.of(2026, 11, 13);
+        LocalDate retirada = LocalDate.of(2026, 10, 31);
+        LocalDate esperado = LocalDate.of(2026, 11, 14);
 
         assertEquals(esperado,
             regras.dataDevolucao(retirada, TipoUsuario.ALUNO));
@@ -87,20 +89,32 @@ class RegrasBibliotecaTest {
 
     @Test
     void devolucaoNoDomingoDeveIrParaSegunda() {
-        LocalDate retirada = LocalDate.of(2026, 10, 31);
-        LocalDate esperado = LocalDate.of(2026, 11, 16);
+        LocalDate retirada = LocalDate.of(2026, 10, 2);
+        LocalDate esperado = LocalDate.of(2026, 11, 2);
+
+        assertEquals(esperado,
+            regras.dataDevolucao(retirada, TipoUsuario.PROFESSOR));
+    }
+
+    @Test
+    void devolucaoNaSegundaDeveSerMantida() {
+        LocalDate retirada = LocalDate.of(2026, 11, 9);
+        LocalDate esperado = LocalDate.of(2026, 11, 23);
 
         assertEquals(esperado,
             regras.dataDevolucao(retirada, TipoUsuario.ALUNO));
     }
 
+    // Caso complementar identificado na análise de caixa-branca.
+    // A retirada no domingo não deve alterar uma devolução na terça.
+
     @Test
-    void devolucaoNaSegundaDeveSerMantida() {
+    void retiradaNoDomingoComDevolucaoNaTercaDeveManterData() {
         LocalDate retirada = LocalDate.of(2026, 11, 1);
-        LocalDate esperado = LocalDate.of(2026, 11, 16);
+        LocalDate esperado = LocalDate.of(2026, 12, 1);
 
         assertEquals(esperado,
-            regras.dataDevolucao(retirada, TipoUsuario.ALUNO));
+            regras.dataDevolucao(retirada, TipoUsuario.PROFESSOR));
     }
 
     // Partições de equivalência inválidas
