@@ -3,6 +3,7 @@ package br.edu.biblioteca;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 
 import org.junit.jupiter.api.Test;
 
@@ -59,7 +60,7 @@ class RegrasBibliotecaCaixaBrancaTest {
         );
     }
 
-    // CB05 - Caminho C3
+    // CB0 - Caminho C3
     // Verifica a ausencia do teto individual para visitantes.
 
     @Test
@@ -79,5 +80,83 @@ class RegrasBibliotecaCaixaBrancaTest {
             1400,
             regras.multaCentavos(TipoUsuario.VISITANTE, 12)
         );
+    }
+    
+    // ========================================
+    // FASE 2 - CAIXA-BRANCA
+    // TESTES: podeRenovar
+    // ========================================
+
+    // CB07 - Caminho complementar a C4
+    // Verifica a fronteira do limite implementado.
+
+    @Test
+    void cbRenovarProfessorComQuatroRenovacoesDeveBloquear() {
+        assertFalse(regras.podeRenovar(
+            TipoUsuario.PROFESSOR, 4, false, false
+        ));
+    }
+
+    // CB08 - Caminho complementar a C4
+    // Verifica uma quantidade acima do limite implementado.
+
+    @Test
+    void cbRenovarProfessorComCincoRenovacoesDeveBloquear() {
+        assertFalse(regras.podeRenovar(
+            TipoUsuario.PROFESSOR, 5, false, false
+        ));
+    }
+
+    // CB09 - Caminho C4
+    // Verifica o limite indevidamente atribuido ao visitante.
+
+    @Test
+    void cbRenovarVisitanteComDuasRenovacoesDeveBloquear() {
+        assertFalse(regras.podeRenovar(
+            TipoUsuario.VISITANTE, 2, false, false
+        ));
+    }
+
+    // CB10 - Caminho C2
+    // Verifica a validacao negativa para professores.
+
+    @Test
+    void cbRenovarProfessorComQuantidadeNegativaDeveLancarExcecao() {
+        assertThrows(
+            IllegalArgumentException.class,
+            () -> regras.podeRenovar(
+                TipoUsuario.PROFESSOR, -1, false, false
+            )
+        );
+    }
+
+    // CB11 - Caminho complementar a C6
+    // Verifica o mascaramento do limite incorreto pelo atraso.
+
+    @Test
+    void cbRenovarProfessorNoLimiteEmAtrasoDeveBloquear() {
+        assertFalse(regras.podeRenovar(
+            TipoUsuario.PROFESSOR, 3, false, true
+        ));
+    }
+
+    // CB12 - Caminho C5
+    // Verifica o mascaramento da renovacao indevida pela reserva.
+
+    @Test
+    void cbRenovarVisitanteComUmaRenovacaoEReservaDeveBloquear() {
+        assertFalse(regras.podeRenovar(
+            TipoUsuario.VISITANTE, 1, true, false
+        ));
+    }
+
+    // CB13 - Caminho C6
+    // Verifica o mascaramento da renovacao indevida pelo atraso.
+
+    @Test
+    void cbRenovarVisitanteComUmaRenovacaoEAtrasoDeveBloquear() {
+        assertFalse(regras.podeRenovar(
+            TipoUsuario.VISITANTE, 1, false, true
+        ));
     }
 }

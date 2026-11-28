@@ -717,6 +717,201 @@ Os resultados esperados permaneceram fundamentados na especificação do projeto
 
 Nenhuma alteração foi realizada no código-fonte da classe `RegrasBiblioteca`.
 
+### 5.2. Testes complementares de podeRenovar
+
+#### 5.2.1. Objetivo
+
+Os testes complementares do método `podeRenovar` foram elaborados a partir da análise do código-fonte, do grafo de fluxo de controle e dos caminhos identificados na seção 4.2.
+
+O objetivo é complementar os testes da Fase 1, explorando os limites encontrados na implementação, a validação de entradas negativas e o mascaramento de defeitos pelas condições de reserva e atraso.
+
+Os resultados esperados foram definidos com base na especificação do projeto, e não no comportamento incorreto da implementação.
+
+#### 5.2.2. Estratégia de seleção dos testes
+
+A análise estrutural identificou os seguintes pontos relevantes:
+
+- O limite implementado para professores é de quatro renovações, enquanto a especificação estabelece três.
+- Visitantes recebem o mesmo limite de renovações dos alunos, embora não devam realizar nenhuma renovação.
+- Quantidades negativas são verificadas antes da definição do limite de renovações.
+- As condições de reserva e atraso podem mascarar os defeitos relacionados aos limites.
+- Os operadores lógicos utilizam avaliação de curto-circuito.
+
+Com base nesses pontos, foram elaborados sete testes complementares, identificados de CB07 a CB13.
+
+#### 5.2.3. Casos de teste complementares
+
+Os parâmetros apresentados na tabela seguem a ordem:
+
+`(tipo, renovacoesFeitas, possuiReserva, emAtraso)`
+
+| ID | Entrada | Caminho associado | Resultado esperado | Resultado obtido | Situação |
+|---|---|---|---|---|---|
+| CB07 | PROFESSOR, 4, false, false | Complementar a C4 | false | false | Aprovado |
+| CB08 | PROFESSOR, 5, false, false | Complementar a C4 | false | false | Aprovado |
+| CB09 | VISITANTE, 2, false, false | C4 | false | false | Aprovado |
+| CB10 | PROFESSOR, -1, false, false | C2 | IllegalArgumentException | IllegalArgumentException | Aprovado |
+| CB11 | PROFESSOR, 3, false, true | Complementar a C6 | false | false | Aprovado |
+| CB12 | VISITANTE, 1, true, false | C5 | false | false | Aprovado |
+| CB13 | VISITANTE, 1, false, true | C6 | false | false | Aprovado |
+
+#### 5.2.4. Associação com os métodos de teste
+
+| ID | Método de teste |
+|---|---|
+| CB07 | `cbRenovarProfessorComQuatroRenovacoesDeveBloquear` |
+| CB08 | `cbRenovarProfessorComCincoRenovacoesDeveBloquear` |
+| CB09 | `cbRenovarVisitanteComDuasRenovacoesDeveBloquear` |
+| CB10 | `cbRenovarProfessorComQuantidadeNegativaDeveLancarExcecao` |
+| CB11 | `cbRenovarProfessorNoLimiteEmAtrasoDeveBloquear` |
+| CB12 | `cbRenovarVisitanteComUmaRenovacaoEReservaDeveBloquear` |
+| CB13 | `cbRenovarVisitanteComUmaRenovacaoEAtrasoDeveBloquear` |
+
+Os testes foram implementados no arquivo:
+
+`src/test/java/br/edu/biblioteca/RegrasBibliotecaCaixaBrancaTest.java`
+
+#### 5.2.5. Justificativa dos testes
+
+**CB07 - Professor com quatro renovações**
+
+Verifica o comportamento na fronteira do limite presente na implementação. Embora o limite implementado seja incorreto, o bloqueio após quatro renovações também é compatível com a especificação.
+
+**CB08 - Professor com cinco renovações**
+
+Verifica o comportamento acima do limite implementado. O teste confirma que o método bloqueia quantidades superiores a quatro renovações.
+
+**CB09 - Visitante com duas renovações**
+
+Verifica a fronteira do limite indevidamente atribuído aos visitantes. O resultado é correto para essa entrada, embora a implementação permita incorretamente renovações quando a quantidade é zero ou um.
+
+**CB10 - Professor com quantidade negativa**
+
+Verifica se a validação de entradas negativas ocorre independentemente do tipo de usuário. A exceção esperada é lançada corretamente.
+
+**CB11 - Professor com três renovações e atraso**
+
+Verifica o mascaramento do defeito relacionado ao limite de renovações dos professores. Apesar de a implementação permitir incorretamente uma renovação quando o professor já realizou três, a condição de atraso impede a renovação.
+
+**CB12 - Visitante com uma renovação e reserva**
+
+Verifica o mascaramento da permissão indevida de renovação para visitantes. A existência de uma reserva impede a renovação, produzindo o resultado esperado.
+
+**CB13 - Visitante com uma renovação e atraso**
+
+Verifica o mascaramento da permissão indevida de renovação pela condição de atraso. O método retorna false, apesar de o limite atribuído ao visitante estar incorreto.
+
+#### 5.2.6. Execução dos testes complementares
+
+Para executar exclusivamente os testes complementares de `podeRenovar`, foi utilizado o comando:
+
+```powershell
+mvn "-Dtest=RegrasBibliotecaCaixaBrancaTest#cbRenovar*" test
+```
+
+Resultado obtido:
+
+```text
+Tests run: 7, Failures: 0, Errors: 0, Skipped: 0
+BUILD SUCCESS
+```
+
+| Indicador | Quantidade |
+|---|---:|
+| Testes executados | 7 |
+| Testes aprovados | 7 |
+| Falhas | 0 |
+| Erros | 0 |
+| Testes ignorados | 0 |
+
+Todos os sete testes complementares foram aprovados.
+
+#### 5.2.7. Execução de todos os testes de caixa-branca
+
+Após a execução individual, foram executados todos os testes complementares desenvolvidos até esta etapa:
+
+```powershell
+mvn "-Dtest=RegrasBibliotecaCaixaBrancaTest" test
+```
+
+Resultado obtido:
+
+```text
+Tests run: 13, Failures: 5, Errors: 0, Skipped: 0
+BUILD SUCCESS
+```
+
+| Método | Testes executados | Aprovados | Falhas |
+|---|---:|---:|---:|
+| multaCentavos | 6 | 1 | 5 |
+| podeRenovar | 7 | 7 | 0 |
+| Total | 13 | 8 | 5 |
+
+As cinco falhas correspondem aos testes complementares de `multaCentavos`, documentados na seção 5.1.
+
+#### 5.2.8. Execução da suíte completa
+
+Para verificar a integração dos novos testes com os testes anteriores, foi executado:
+
+```powershell
+mvn clean test
+```
+
+Resultado obtido:
+
+```text
+Tests run: 119, Failures: 46, Errors: 0, Skipped: 0
+BUILD SUCCESS
+```
+
+| Classe de testes | Executados | Aprovados | Falhas |
+|---|---:|---:|---:|
+| ExemploTest | 1 | 1 | 0 |
+| RegrasBibliotecaTest | 105 | 64 | 41 |
+| RegrasBibliotecaCaixaBrancaTest | 13 | 8 | 5 |
+| Total | 119 | 73 | 46 |
+
+O resultado BUILD SUCCESS ocorre porque o Maven Surefire está configurado para não interromper a construção do projeto em caso de falhas de asserção.
+
+#### 5.2.9. Comparação com os resultados anteriores
+
+| Indicador | Cobertura inicial | Após multaCentavos | Após podeRenovar |
+|---|---:|---:|---:|
+| Testes executados | 106 | 112 | 119 |
+| Testes aprovados | 65 | 66 | 73 |
+| Falhas | 41 | 46 | 46 |
+| Erros | 0 | 0 | 0 |
+| Testes ignorados | 0 | 0 | 0 |
+
+A inclusão dos sete testes complementares aumentou a quantidade de casos executados sem acrescentar novas falhas.
+
+#### 5.2.10. Relação com os defeitos da Fase 1
+
+Os testes complementares auxiliam na caracterização dos seguintes defeitos:
+
+| Defeito | Descrição | Testes relacionados |
+|---|---|---|
+| Defeito 12 | Limite incorreto de renovações para professores | CB07, CB08 e CB11 |
+| Defeito 13 | Permissão indevida de renovações para visitantes | CB09, CB12 e CB13 |
+
+Os testes aprovados não eliminam os defeitos anteriormente identificados.
+
+Os testes da Fase 1 continuam apresentando falhas quando professores tentam renovar após três renovações e quando visitantes tentam renovar sem reserva ou atraso, tendo realizado zero ou uma renovação.
+
+Os testes complementares permitem compreender em quais condições esses defeitos se manifestam e em quais condições são mascarados.
+
+#### 5.2.11. Conclusão
+
+A análise estrutural do método `podeRenovar` permitiu identificar entradas complementares relacionadas aos limites de renovação, à validação de valores negativos e à avaliação de curto-circuito.
+
+Os sete testes adicionais foram aprovados, confirmando as previsões realizadas durante a análise do código-fonte.
+
+Embora não tenham sido identificadas novas falhas de asserção, os testes contribuíram para a compreensão dos defeitos existentes e para o fortalecimento da suíte de testes.
+
+A cobertura inicial do método já era de 100% de instruções e ramificações. Dessa forma, o objetivo dos testes complementares não foi aumentar esse percentual, mas ampliar a diversidade de entradas e caracterizar o comportamento da implementação.
+
+O código-fonte original de `RegrasBiblioteca` foi preservado, conforme as orientações do projeto.
+
 ## 6. Análise das causas dos defeitos
 
 Seção a ser preenchida após a análise estrutural do código-fonte.
