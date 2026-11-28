@@ -1644,7 +1644,702 @@ Nenhuma alteração corretiva foi realizada no código-fonte de produção, resp
 
 ## 6. Análise das causas dos defeitos
 
-Seção a ser preenchida após a análise estrutural do código-fonte.
+### 6.1. Objetivo da análise
+
+Durante a Fase 1, os defeitos foram identificados por meio de testes de caixa-preta, utilizando a especificação do sistema como referência para determinar os resultados esperados.
+
+Com a disponibilização do código-fonte na Fase 2, tornou-se possível investigar as causas internas das falhas observadas.
+
+A análise busca estabelecer uma relação entre:
+
+- As regras de negócio estabelecidas na especificação.
+- Os defeitos registrados no arquivo `DEFEITOS.md`.
+- As instruções responsáveis pelos comportamentos incorretos.
+- Os resultados dos testes de caixa-preta.
+- Os resultados dos testes estruturais complementares.
+
+A numeração dos defeitos da Fase 1 foi preservada para garantir a rastreabilidade entre as etapas do projeto.
+
+Nenhuma alteração corretiva foi realizada na implementação fornecida pelo professor.
+
+### 6.2. Método prazoDias
+
+#### Defeito 01 — Prazo incorreto para visitantes
+
+**Trecho responsável:**
+
+```java
+switch (tipo) {
+    case ALUNO:
+        return 14;
+    case PROFESSOR:
+        return 30;
+    default:
+        return 10;
+}
+```
+
+**Causa identificada:**
+
+O caso correspondente ao usuário VISITANTE é tratado pelo bloco `default`, que retorna 10 dias.
+
+Entretanto, a especificação determina um prazo de sete dias para visitantes.
+
+**Comportamento esperado:** retorno de 7 dias.
+
+**Comportamento observado:** retorno de 10 dias.
+
+**Classificação:** valor incorreto em uma regra de negócio.
+
+**Impacto:** além de comprometer diretamente o método `prazoDias`, o defeito também afeta o cálculo da data de devolução.
+
+### 6.3. Método dataDevolucao
+
+#### Defeito 02 — Ajuste incorreto da devolução no domingo
+
+**Trecho responsável:**
+
+```java
+LocalDate devolucao = retirada.plusDays(prazoDias(tipo));
+
+if (retirada.getDayOfWeek() == DayOfWeek.SUNDAY) {
+    devolucao = devolucao.plusDays(1);
+}
+```
+
+**Causa identificada:**
+
+A condição verifica o dia da semana da data de retirada, representada pela variável `retirada`, em vez de verificar o dia da semana da data calculada de devolução.
+
+A especificação determina que o ajuste seja realizado quando a devolução estiver prevista para um domingo, independentemente do dia da retirada.
+
+**Consequências:**
+
+- Uma devolução calculada para domingo pode não ser transferida para segunda-feira.
+- Uma devolução calculada para outro dia da semana pode receber um dia adicional indevidamente quando a retirada ocorre em um domingo.
+
+**Exemplo derivado da análise estrutural:**
+
+- Tipo de usuário: PROFESSOR.
+- Data de retirada: 02/10/2026, sexta-feira.
+- Prazo: 30 dias.
+- Data inicialmente calculada: 01/11/2026, domingo.
+- Resultado esperado: 02/11/2026, segunda-feira.
+- Resultado previsto pela implementação atual: 01/11/2026.
+
+**Classificação:** utilização de variável incorreta em uma condição.
+
+**Observação sobre a evidência da Fase 1:**
+
+Foi identificada uma inconsistência entre as datas registradas no arquivo `DEFEITOS.md` e o caso de teste originalmente utilizado para demonstrar esse defeito.
+
+A análise do código-fonte confirma a existência do problema, mas a evidência experimental original necessita de revisão.
+
+A correção dos casos de teste e a atualização dos respectivos registros serão realizadas separadamente, preservando o histórico da Fase 1.
+
+#### Defeito 03 — Data de devolução incorreta para visitantes
+
+**Trecho responsável:**
+
+```java
+LocalDate devolucao = retirada.plusDays(prazoDias(tipo));
+```
+
+**Causa identificada:**
+
+O método utiliza o resultado de `prazoDias` para calcular a data de devolução.
+
+Como `prazoDias` retorna incorretamente 10 dias para visitantes, o cálculo da devolução também utiliza um prazo incorreto.
+
+**Exemplo:**
+
+- Tipo de usuário: VISITANTE.
+- Data de retirada: 02/11/2026.
+- Resultado esperado: 09/11/2026.
+- Resultado obtido: 12/11/2026.
+
+**Classificação:** propagação de defeito de um método chamado.
+
+**Relação com outros defeitos:** consequência direta do Defeito 01.
+
+### 6.4. Método limiteEmprestimos
+
+O método apresenta a seguinte implementação:
+
+```java
+public int limiteEmprestimos(TipoUsuario tipo) {
+    exigirTipo(tipo);
+
+    switch (tipo) {
+        case ALUNO:
+            return 3;
+        case PROFESSOR:
+            return 8;
+        default:
+            return 1;
+    }
+}
+```
+
+Os limites retornados correspondem aos valores estabelecidos na especificação:
+
+| Tipo de usuário | Limite esperado | Limite implementado |
+|---|---:|---:|
+| ALUNO | 3 | 3 |
+| PROFESSOR | 8 | 8 |
+| VISITANTE | 1 | 1 |
+
+A validação de um tipo de usuário nulo também é realizada por meio do método `exigirTipo`.
+
+Os quatro testes da Fase 1 foram aprovados.
+
+Não foram identificados defeitos nesse método durante as análises realizadas.
+
+Os problemas relacionados ao limite de empréstimos estão associados à maneira como o resultado desse método é utilizado em `podeEmprestar`, e não aos valores retornados por `limiteEmprestimos`.
+
+### 6.5. Método multaCentavos
+
+#### Defeito 04 — Cobrança incorreta na mudança de faixa
+
+**Trecho responsável:**
+
+```java
+if (dias <= 11) {
+    multa = dias * 100;
+} else {
+    multa = 1000 + (dias - 10) * 200;
+}
+```
+
+**Causa identificada:**
+
+A condição utiliza o valor 11 como limite da tarifa simples.
+
+De acordo com a especificação, a cobrança de 100 centavos deve ser aplicada somente aos dez primeiros dias cobrados.
+
+A partir do décimo primeiro dia, a tarifa deve ser de 200 centavos por dia adicional.
+
+**Exemplo:**
+
+- Dias cobrados: 11.
+- Resultado esperado: 1200 centavos.
+- Resultado obtido: 1100 centavos.
+
+**Classificação:** erro de fronteira em uma condição.
+
+**Evidência complementar:** o teste CB22 demonstra que esse defeito também se propaga para `multaTotalCentavos`.
+
+#### Defeito 05 — Carência incorreta para professores
+
+**Trecho responsável:**
+
+```java
+if (tipo == TipoUsuario.PROFESSOR) {
+    dias = Math.max(0, diasAtraso - 2);
+}
+```
+
+**Causa identificada:**
+
+A implementação desconta apenas dois dias de atraso para professores.
+
+A especificação determina uma carência de três dias.
+
+A classe possui a constante:
+
+```java
+public static final int CARENCIA_PROFESSOR_DIAS = 3;
+```
+
+Entretanto, essa constante não é utilizada no cálculo.
+
+**Consequências:**
+
+- Cobrança antecipada de multa.
+- Valores superiores aos estabelecidos pela especificação.
+- Alteração indevida do momento de transição entre as tarifas.
+
+**Evidências complementares:**
+
+| Teste | Dias de atraso | Esperado | Obtido |
+|---|---:|---:|---:|
+| CB03 | 12 | 900 | 1000 |
+| CB04 | 32 | 4800 | 5000 |
+
+O CB03 isola o defeito da carência na faixa de tarifa simples.
+
+O CB04 demonstra o mesmo defeito na faixa de tarifa progressiva, sem que o valor obtido ultrapasse o teto individual.
+
+**Classificação:** valor incorreto e ausência de utilização da constante correspondente à regra de negócio.
+
+#### Defeito 06 — Multa ultrapassa o teto máximo
+
+**Trecho responsável:**
+
+```java
+return multa;
+```
+
+**Causa identificada:**
+
+Após calcular o valor da multa, o método retorna diretamente o resultado, sem aplicar o teto individual de 5000 centavos.
+
+Embora a constante `TETO_MULTA_CENTAVOS` esteja definida na classe, ela não é utilizada nesse método.
+
+**Evidência complementar:**
+
+- Teste: CB05.
+- Tipo de usuário: VISITANTE.
+- Dias de atraso: 31.
+- Resultado esperado: 5000 centavos.
+- Resultado obtido: 5200 centavos.
+
+**Classificação:** ausência de uma regra de limitação.
+
+**Impacto:** cobrança superior ao valor máximo permitido por empréstimo.
+
+#### Defeito 07 — Dias negativos não geram exceção
+
+**Trecho responsável:**
+
+```java
+exigirTipo(tipo);
+int dias = diasAtraso;
+```
+
+**Causa identificada:**
+
+O método valida o tipo de usuário, mas não verifica se `diasAtraso` possui valor negativo.
+
+Para alunos e visitantes, valores negativos podem produzir multas negativas.
+
+Para professores, a utilização de `Math.max` pode transformar uma entrada negativa em zero, mascarando a entrada inválida.
+
+**Evidências complementares:**
+
+| Teste | Entrada | Esperado | Obtido |
+|---|---|---|---|
+| CB01 | PROFESSOR, -1 | IllegalArgumentException | Nenhuma exceção |
+| CB02 | VISITANTE, -1 | IllegalArgumentException | Nenhuma exceção |
+
+A análise estrutural indica que o CB01 produz retorno zero e o CB02 produz retorno de -100 centavos. Entretanto, os testes verificam exclusivamente a ocorrência da exceção.
+
+**Classificação:** ausência de validação de entrada.
+
+### 6.6. Método podeEmprestar
+
+#### Defeito 08 — Empréstimo permitido com limite atingido
+
+**Trecho responsável:**
+
+```java
+emprestimosAtivos <= limiteEmprestimos(tipo)
+```
+
+**Causa identificada:**
+
+O operador `<=` permite a realização de um novo empréstimo quando a quantidade de empréstimos ativos é exatamente igual ao limite permitido.
+
+A especificação determina que a quantidade de empréstimos ativos deve ser estritamente inferior ao limite.
+
+**Exemplo:**
+
+- Tipo de usuário: ALUNO.
+- Empréstimos ativos: 3.
+- Multa pendente: 0.
+- Possui atraso: false.
+- Resultado esperado: false.
+- Resultado obtido: true.
+
+**Classificação:** operador relacional incorreto.
+
+#### Defeito 09 — Multa superior ao limite não bloqueia empréstimo
+
+**Trecho responsável:**
+
+```java
+(multaPendenteCentavos < TOLERANCIA_MULTA_CENTAVOS
+    || !possuiAtraso)
+```
+
+**Causa identificada:**
+
+A utilização do operador lógico `||` permite que apenas uma das condições seja verdadeira.
+
+Consequentemente, um usuário com multa superior ao limite pode realizar um novo empréstimo quando não possui atrasos.
+
+Além disso, a comparação utiliza o operador `<`, embora a especificação permita multas pendentes de até 1000 centavos, inclusive.
+
+A utilização incorreta do operador lógico pode mascarar esse segundo problema de fronteira.
+
+**Exemplo:**
+
+- Multa pendente: 1001 centavos.
+- Possui atraso: false.
+- Resultado esperado: false.
+- Resultado obtido: true.
+
+**Classificação:** operador lógico incorreto e comparação relacional incompatível com a especificação.
+
+#### Defeito 10 — Usuário com atraso pode realizar novo empréstimo
+
+**Trecho responsável:**
+
+```java
+(multaPendenteCentavos < TOLERANCIA_MULTA_CENTAVOS
+    || !possuiAtraso)
+```
+
+**Causa identificada:**
+
+O mesmo operador lógico incorreto identificado no Defeito 09 permite que um usuário com empréstimos em atraso realize um novo empréstimo quando a multa pendente é inferior ao limite.
+
+A especificação exige que todas as condições de autorização sejam satisfeitas simultaneamente.
+
+**Exemplo:**
+
+- Multa pendente: 0.
+- Possui atraso: true.
+- Resultado esperado: false.
+- Resultado obtido: true.
+
+**Classificação:** operador lógico incorreto.
+
+**Relação com outros defeitos:** compartilha a causa lógica principal do Defeito 09.
+
+#### Defeito 11 — Multa pendente negativa não gera exceção
+
+**Trecho responsável:**
+
+```java
+if (emprestimosAtivos < 0) {
+    throw new IllegalArgumentException("valores negativos");
+}
+```
+
+**Causa identificada:**
+
+A condição de validação verifica somente a quantidade de empréstimos ativos.
+
+O parâmetro `multaPendenteCentavos` não é validado quanto à presença de valores negativos.
+
+Consequentemente, o método pode aceitar uma multa pendente negativa sem lançar a exceção exigida.
+
+**Classificação:** validação incompleta dos parâmetros de entrada.
+
+### 6.7. Método podeRenovar
+
+#### Defeito 12 — Professor pode renovar após atingir o limite
+
+**Trecho responsável:**
+
+```java
+int maximo = (tipo == TipoUsuario.PROFESSOR) ? 4 : 2;
+```
+
+**Causa identificada:**
+
+A expressão ternária estabelece quatro renovações como limite para professores.
+
+Entretanto, a especificação determina um máximo de três renovações.
+
+Como a condição de autorização verifica se `renovacoesFeitas` é inferior a `maximo`, um professor que já realizou três renovações ainda pode realizar uma quarta.
+
+**Evidências complementares:**
+
+- CB07: professor com quatro renovações, bloqueado corretamente.
+- CB08: professor com cinco renovações, bloqueado corretamente.
+- CB11: professor com três renovações e atraso, bloqueado corretamente.
+
+O CB11 demonstra que, na implementação atual, a condição de atraso impede a autorização que seria indevidamente concedida pelo limite incorreto.
+
+**Classificação:** valor incorreto em uma regra de negócio.
+
+#### Defeito 13 — Visitantes conseguem renovar empréstimos
+
+**Trecho responsável:**
+
+```java
+int maximo = (tipo == TipoUsuario.PROFESSOR) ? 4 : 2;
+```
+
+**Causa identificada:**
+
+A expressão ternária diferencia professores dos demais tipos de usuários.
+
+Consequentemente, alunos e visitantes recebem o mesmo limite de duas renovações.
+
+A especificação determina que visitantes não podem realizar renovações.
+
+**Evidências complementares:**
+
+- CB09: visitante com duas renovações, bloqueado corretamente.
+- CB12: visitante com uma renovação e reserva, bloqueado corretamente.
+- CB13: visitante com uma renovação e atraso, bloqueado corretamente.
+
+Os resultados aprovados demonstram situações em que outras condições da implementação impedem a renovação e mascaram o limite incorretamente atribuído aos visitantes.
+
+**Classificação:** tratamento inadequado de categorias de usuários.
+
+### 6.8. Método multaTotalCentavos
+
+#### Defeito 14 — Multa total incorreta para um único empréstimo
+
+**Trecho responsável:**
+
+```java
+for (int i = 1; i < diasAtrasoPorEmprestimo.length; i++) {
+    total += multaCentavos(tipo, diasAtrasoPorEmprestimo[i]);
+}
+```
+
+**Causa identificada:**
+
+Os índices dos arrays em Java começam em zero.
+
+Entretanto, a estrutura de repetição é inicializada com `i = 1`.
+
+Quando o array possui apenas um elemento, a condição de repetição é falsa desde a primeira avaliação.
+
+Consequentemente, nenhuma multa é calculada e o método retorna zero.
+
+**Classificação:** erro de inicialização do índice da estrutura de repetição.
+
+#### Defeito 15 — Soma incorreta das multas de vários empréstimos
+
+**Trecho responsável:**
+
+```java
+for (int i = 1; i < diasAtrasoPorEmprestimo.length; i++)
+```
+
+**Causa identificada:**
+
+A inicialização incorreta do índice também compromete arrays com múltiplos elementos.
+
+O primeiro empréstimo é ignorado durante a acumulação das multas.
+
+Além disso, os defeitos existentes em `multaCentavos` podem alterar os valores individuais acumulados.
+
+**Evidências complementares:**
+
+| Teste | Vetor | Esperado | Obtido |
+|---|---|---:|---:|
+| CB14 | [5, 0] | 500 | 0 |
+| CB15 | [0, 5] | 500 | 500 |
+
+A comparação entre os testes demonstra que a posição do elemento influencia indevidamente o resultado.
+
+Quando o primeiro elemento possui multa igual a zero, sua exclusão não modifica a soma, mascarando o defeito.
+
+**Classificação:** erro de índice e possível propagação de defeitos.
+
+**Relação com outros defeitos:** compartilha a causa principal do Defeito 14.
+
+#### Defeito 16 — Cálculo incorreto de multas totais envolvendo professores
+
+**Trecho responsável:**
+
+```java
+total += multaCentavos(tipo, diasAtrasoPorEmprestimo[i]);
+```
+
+**Causa identificada:**
+
+O cálculo da multa total depende dos valores retornados por `multaCentavos`.
+
+Como esse método utiliza uma carência incorreta para professores, os valores acumulados também podem estar incorretos.
+
+Dependendo da entrada, os defeitos de índice e de transição entre tarifas também podem influenciar o resultado.
+
+**Evidência complementar:**
+
+- Teste: CB21.
+- Tipo de usuário: PROFESSOR.
+- Vetor: [0, 3].
+- Resultado esperado: 0 centavos.
+- Resultado obtido: 100 centavos.
+
+A escolha de zero na primeira posição neutraliza o erro de índice, permitindo isolar a propagação do defeito da carência.
+
+**Classificação:** propagação de defeito de um método chamado.
+
+**Relação com outros defeitos:** consequência do Defeito 05, podendo envolver outras falhas de cálculo.
+
+#### Defeito 17 — Resultado incorreto quando a soma atinge ou ultrapassa o teto total
+
+**Trecho responsável:**
+
+```java
+if (total > TETO_MULTA_TOTAL_CENTAVOS) {
+    total = TETO_MULTA_CENTAVOS;
+}
+```
+
+**Causa identificada:**
+
+A condição verifica corretamente se o total ultrapassa 10000 centavos.
+
+Entretanto, quando essa condição é verdadeira, o método atribui ao total a constante correspondente ao teto individual de 5000 centavos.
+
+As constantes possuem valores diferentes:
+
+```java
+public static final int TETO_MULTA_CENTAVOS = 5000;
+public static final int TETO_MULTA_TOTAL_CENTAVOS = 10000;
+```
+
+Durante a Fase 1, os resultados relacionados ao teto total também sofriam influência da exclusão do primeiro elemento do vetor e dos erros de cálculo das multas individuais.
+
+Na Fase 2, foram elaborados casos específicos para neutralizar essas interferências.
+
+**Evidências complementares:**
+
+| Teste | Soma antes do teto | Esperado | Obtido |
+|---|---:|---:|---:|
+| CB16 | 9900 | 9900 | 9900 |
+| CB17 | 10000 | 10000 | 10000 |
+| CB18 | 10100 | 10000 | 5000 |
+
+O CB18 confirma isoladamente a utilização da constante incorreta.
+
+Nesse caso, o primeiro elemento do vetor é zero e nenhuma multa individual ultrapassa o teto de 5000 centavos.
+
+**Classificação:** utilização de constante incorreta.
+
+#### Defeito 18 — Elementos negativos não geram exceção
+
+**Trechos responsáveis:**
+
+```java
+for (int i = 1; i < diasAtrasoPorEmprestimo.length; i++) {
+    total += multaCentavos(tipo, diasAtrasoPorEmprestimo[i]);
+}
+```
+
+**Causas identificadas:**
+
+A aceitação de elementos negativos ocorre por dois mecanismos:
+
+1. Quando o elemento negativo está na primeira posição, ele não é processado devido ao erro de inicialização do índice.
+2. Quando o elemento negativo está em uma posição processada, ele é encaminhado para `multaCentavos`, que não realiza a validação exigida.
+
+**Evidências complementares:**
+
+| Teste | Vetor | Esperado | Obtido |
+|---|---|---|---|
+| CB19 | [-1, 0] | IllegalArgumentException | Nenhuma exceção |
+| CB20 | [0, -1] | IllegalArgumentException | Nenhuma exceção |
+
+Os testes permitem distinguir a exclusão indevida de um elemento da ausência de validação no método chamado.
+
+**Classificação:** erro de índice e ausência de validação de entrada.
+
+**Relação com outros defeitos:** relacionado aos Defeitos 07, 14 e 15.
+
+### 6.9. Resumo das causas identificadas
+
+| Defeito | Método | Causa principal |
+|---|---|---|
+| 01 | prazoDias | Retorno incorreto para visitantes |
+| 02 | dataDevolucao | Verificação da data de retirada em vez da devolução |
+| 03 | dataDevolucao | Propagação do Defeito 01 |
+| 04 | multaCentavos | Limite incorreto da tarifa simples |
+| 05 | multaCentavos | Carência de dois dias em vez de três |
+| 06 | multaCentavos | Ausência de aplicação do teto individual |
+| 07 | multaCentavos | Ausência de validação de dias negativos |
+| 08 | podeEmprestar | Utilização de comparação inclusiva no limite de empréstimos |
+| 09 | podeEmprestar | Operador lógico e comparação de multa incorretos |
+| 10 | podeEmprestar | Operador lógico incorreto |
+| 11 | podeEmprestar | Ausência de validação da multa pendente |
+| 12 | podeRenovar | Limite incorreto para professores |
+| 13 | podeRenovar | Visitantes tratados como alunos |
+| 14 | multaTotalCentavos | Inicialização incorreta do índice |
+| 15 | multaTotalCentavos | Exclusão do primeiro elemento e propagação de defeitos |
+| 16 | multaTotalCentavos | Propagação do defeito da carência |
+| 17 | multaTotalCentavos | Utilização da constante do teto individual |
+| 18 | multaTotalCentavos | Exclusão de elementos e ausência de validação |
+
+Os 18 registros representam grupos de manifestações de defeitos identificados durante a Fase 1.
+
+Esses registros não correspondem necessariamente a 18 causas internas independentes, pois diferentes falhas podem possuir uma mesma origem ou resultar da combinação de múltiplos defeitos.
+
+### 6.10. Relação entre os defeitos
+
+O diagrama a seguir apresenta as principais relações de dependência e propagação identificadas durante a análise estrutural.
+
+```mermaid
+flowchart TD
+    D01["Defeito 01: prazo incorreto"] --> D03["Defeito 03: devolução do visitante"]
+
+    D04["Defeito 04: tarifa incorreta"] --> D15["Defeito 15: soma incorreta"]
+
+    D05["Defeito 05: carência incorreta"] --> D16["Defeito 16: total de professores"]
+
+    D06["Defeito 06: ausência do teto individual"] --> TOTAL["Multas individuais incorretas no total"]
+
+    D07["Defeito 07: ausência de validação"] --> D18["Defeito 18: elementos negativos"]
+
+    LOGICA["Operador lógico incorreto"] --> D09["Defeito 09: multa elevada"]
+    LOGICA --> D10["Defeito 10: usuário em atraso"]
+
+    INDICE["Índice inicial igual a 1"] --> D14["Defeito 14: empréstimo único"]
+    INDICE --> D15
+    INDICE --> D18
+    INDICE --> TETO["Interferência nos testes do teto total"]
+
+    CONSTANTE["Constante incorreta"] --> D17["Defeito 17: teto total"]
+```
+
+O diagrama evidencia que determinados defeitos não são independentes.
+
+Uma implementação incorreta pode produzir falhas em diferentes métodos, especialmente quando existe dependência entre operações.
+
+### 6.11. Contribuição dos testes de caixa-branca
+
+A análise do código-fonte permitiu elaborar testes direcionados às causas internas dos defeitos.
+
+Entre as principais contribuições dos testes complementares, destacam-se:
+
+- CB01 e CB02: investigação da ausência de validação de entradas negativas em diferentes categorias de usuários.
+- CB03 e CB04: isolamento do defeito da carência em diferentes faixas de cobrança.
+- CB05: confirmação da ausência do teto individual para visitantes.
+- CB07 a CB13: investigação das fronteiras implementadas e do mascaramento de defeitos de renovação.
+- CB14 e CB15: isolamento do erro de inicialização do índice.
+- CB16 a CB18: investigação das fronteiras do teto total.
+- CB19 e CB20: distinção entre exclusão de elementos e ausência de validação.
+- CB21 a CB23: confirmação da propagação de defeitos de `multaCentavos`.
+
+Ao todo, foram adicionados 23 testes estruturais complementares.
+
+Desses testes, 11 foram aprovados e 12 apresentaram falhas.
+
+Os resultados aprovados contribuíram para a identificação de situações em que determinados defeitos são mascarados ou em que partes específicas da implementação apresentam comportamento correto.
+
+Os resultados com falha forneceram evidências adicionais das divergências entre a implementação e a especificação.
+
+### 6.12. Conclusão da análise das causas
+
+A análise de caixa-branca permitiu relacionar as falhas observadas durante a Fase 1 às instruções responsáveis pelos comportamentos incorretos.
+
+Foram identificados problemas relacionados a:
+
+- Valores incorretos em regras de negócio.
+- Operadores relacionais inadequados.
+- Operadores lógicos incorretos.
+- Utilização de variáveis e constantes inadequadas.
+- Ausência de validação de parâmetros.
+- Erros de inicialização de estruturas de repetição.
+- Ausência de aplicação de limites monetários.
+- Propagação de defeitos entre métodos.
+
+A análise também demonstrou que diferentes falhas podem possuir uma mesma causa interna e que determinados defeitos podem ser mascarados dependendo das entradas utilizadas.
+
+A cobertura estrutural de 100% obtida inicialmente não impediu a existência desses problemas.
+
+Portanto, os testes de caixa-preta e caixa-branca são complementares: enquanto os primeiros identificam divergências entre o comportamento esperado e o observado, os segundos permitem investigar a estrutura interna e elaborar casos direcionados às causas das falhas.
+
+O código-fonte de produção foi preservado integralmente, conforme as orientações da atividade.
 
 ## 7. Comparação entre cobertura inicial e final
 
