@@ -3,6 +3,8 @@ package br.edu.biblioteca;
 
 import org.junit.jupiter.api.Test;
 
+import java.util.Optional;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class FilaReservasTest {
@@ -13,5 +15,13 @@ class FilaReservasTest {
         FilaReservas fila = new FilaReservas();
 
         assertEquals(0, fila.tamanho());
+    }
+
+    // TDD02 - R1: uma fila vazia nao possui proximo usuario.
+    @Test
+    void filaVaziaDeveRetornarOptionalVazio() {
+        FilaReservas fila = new FilaReservas();
+
+        assertEquals(Optional.empty(), fila.proximo());
     }
 }
