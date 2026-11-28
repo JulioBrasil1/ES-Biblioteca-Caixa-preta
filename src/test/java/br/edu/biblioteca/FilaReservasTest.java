@@ -56,4 +56,21 @@ class FilaReservasTest {
 
         assertEquals(0, fila.tamanho());
     }
+
+    // TDD06 - R2: alunos sao atendidos na ordem de chegada.
+    @Test
+    void alunosDevemSerAtendidosNaOrdemDeChegada() {
+        FilaReservas fila = new FilaReservas();
+
+        fila.reservar("Ana", TipoUsuario.ALUNO);
+        fila.reservar("Bruno", TipoUsuario.ALUNO);
+        fila.reservar("Carlos", TipoUsuario.ALUNO);
+
+        assertEquals(Optional.of("Ana"), fila.proximo());
+        assertEquals(Optional.of("Bruno"), fila.proximo());
+        assertEquals(Optional.of("Carlos"), fila.proximo());
+
+        assertEquals(0, fila.tamanho());
+        assertEquals(Optional.empty(), fila.proximo());
+    }
 }
