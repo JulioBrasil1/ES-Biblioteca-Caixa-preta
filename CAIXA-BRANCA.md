@@ -1325,6 +1325,323 @@ A cobertura inicial do método já era de 100% de instruções e ramificações.
 
 O código-fonte original de `RegrasBiblioteca` foi preservado, conforme as orientações do projeto.
 
+### 5.3. Testes complementares de multaTotalCentavos
+
+#### 5.3.1. Objetivo dos testes
+
+Os testes complementares do método `multaTotalCentavos` foram elaborados a partir da análise do código-fonte, do grafo de fluxo de controle, da complexidade ciclomática e dos caminhos independentes identificados na seção 4.3.
+
+Embora os testes da Fase 1 já tenham alcançado 100% de cobertura de instruções e ramificações nesse método, foram identificadas oportunidades para investigar individualmente as causas dos defeitos e situações em que diferentes erros podem ser mascarados.
+
+Os novos testes possuem os seguintes objetivos:
+
+- Isolar o erro de inicialização do índice da estrutura de repetição.
+- Investigar o comportamento do método quando o primeiro elemento do vetor possui multa igual a zero.
+- Verificar valores imediatamente abaixo, exatamente iguais e superiores ao teto total.
+- Investigar a ausência de validação de elementos negativos em diferentes posições do vetor.
+- Demonstrar a propagação dos defeitos existentes em `multaCentavos`.
+- Complementar os caminhos independentes com diferentes quantidades de iterações.
+
+Os resultados esperados foram definidos de acordo com a especificação do sistema, e não com o comportamento incorreto da implementação fornecida.
+
+#### 5.3.2. Casos de teste complementares
+
+Todos os valores monetários apresentados estão em centavos.
+
+| ID | Tipo de usuário | Vetor de atrasos | Caminho | Esperado | Obtido | Resultado |
+|---|---|---|---|---|---|---|
+| CB14 | ALUNO | [5, 0] | C3 | 500 | 0 | Falhou |
+| CB15 | ALUNO | [0, 5] | C3 | 500 | 500 | Aprovado |
+| CB16 | ALUNO | [0, 29, 30, 1] | Complementar a C3 | 9900 | 9900 | Aprovado |
+| CB17 | ALUNO | [0, 30, 30] | Complementar a C3 | 10000 | 10000 | Aprovado |
+| CB18 | ALUNO | [0, 30, 30, 1] | Complementar a C4 | 10000 | 5000 | Falhou |
+| CB19 | ALUNO | [-1, 0] | C3 | IllegalArgumentException | Nenhuma exceção | Falhou |
+| CB20 | ALUNO | [0, -1] | C3 | IllegalArgumentException | Nenhuma exceção | Falhou |
+| CB21 | PROFESSOR | [0, 3] | C3 | 0 | 100 | Falhou |
+| CB22 | ALUNO | [0, 11] | C3 | 1200 | 1100 | Falhou |
+| CB23 | ALUNO | [0, 31] | C3 | 5000 | 5200 | Falhou |
+
+Os caminhos apresentados correspondem ao fluxo executado pela implementação atual.
+
+Os caminhos C1 e C2 não receberam novos casos específicos, pois já estavam contemplados pelos testes da Fase 1.
+
+#### 5.3.3. Justificativa e análise dos casos de teste
+
+**CB14 — Exclusão do primeiro elemento do vetor**
+
+Método de teste: `cbMultaTotalPrimeiroElementoDeveSerConsiderado`.
+
+Entrada: ALUNO, vetor [5, 0].
+
+O resultado esperado é 500 centavos, correspondente à multa de cinco dias de atraso do primeiro empréstimo.
+
+Entretanto, a estrutura de repetição inicia o índice em 1, ignorando o primeiro elemento do vetor.
+
+Como o segundo elemento possui valor zero, o resultado obtido foi zero.
+
+O teste evidencia diretamente a causa dos defeitos relacionados à exclusão do primeiro empréstimo, registrados na Fase 1.
+
+**CB15 — Mascaramento do erro de índice**
+
+Método de teste: `cbMultaTotalPrimeiroElementoZeroDeveSomarSegundo`.
+
+Entrada: ALUNO, vetor [0, 5].
+
+O resultado esperado é 500 centavos.
+
+Como o primeiro elemento possui valor zero, sua exclusão não altera o resultado da soma.
+
+O segundo elemento é processado corretamente, produzindo 500 centavos.
+
+O teste foi aprovado, demonstrando que a presença de um defeito não implica necessariamente uma falha observável em todas as execuções.
+
+A comparação entre CB14 e CB15 permite isolar o problema relacionado à posição dos elementos no vetor.
+
+**CB16 — Valor imediatamente abaixo do teto total**
+
+Método de teste: `cbMultaTotalImediatamenteAbaixoDoTeto`.
+
+Entrada: ALUNO, vetor [0, 29, 30, 1].
+
+As multas individuais esperadas são:
+
+- 0 dias: 0 centavos.
+- 29 dias: 4800 centavos.
+- 30 dias: 5000 centavos.
+- 1 dia: 100 centavos.
+
+A soma corresponde a 9900 centavos.
+
+Como o valor é inferior ao teto total de 10000 centavos, a condição responsável pela limitação não é executada.
+
+O resultado obtido foi 9900 centavos, conforme esperado.
+
+O primeiro elemento possui valor zero para neutralizar o efeito do erro de índice.
+
+**CB17 — Valor exatamente igual ao teto total**
+
+Método de teste: `cbMultaTotalExatamenteNoTetoComPrimeiroZero`.
+
+Entrada: ALUNO, vetor [0, 30, 30].
+
+As multas individuais correspondem a 0, 5000 e 5000 centavos.
+
+A soma total é 10000 centavos.
+
+Como a condição de limitação verifica se o total é estritamente superior a 10000 centavos, seu corpo não é executado.
+
+O resultado obtido foi 10000 centavos, conforme esperado.
+
+O teste demonstra que a implementação apresenta comportamento correto nessa fronteira quando os demais defeitos não interferem no resultado.
+
+**CB18 — Valor superior ao teto total**
+
+Método de teste: `cbMultaTotalAcimaDoTetoComPrimeiroZero`.
+
+Entrada: ALUNO, vetor [0, 30, 30, 1].
+
+As multas individuais correspondem a 0, 5000, 5000 e 100 centavos.
+
+A soma antes da aplicação do teto é 10100 centavos.
+
+De acordo com a especificação, o resultado deve ser limitado a 10000 centavos.
+
+Entretanto, a implementação utiliza a constante `TETO_MULTA_CENTAVOS`, correspondente a 5000 centavos, em vez de `TETO_MULTA_TOTAL_CENTAVOS`.
+
+O resultado obtido foi 5000 centavos.
+
+Esse teste isola o defeito do teto total, pois o primeiro elemento possui valor zero e nenhuma multa individual ultrapassa 5000 centavos.
+
+A comparação entre CB16, CB17 e CB18 demonstra o comportamento da implementação nas três regiões da fronteira do teto total.
+
+**CB19 — Elemento negativo na primeira posição**
+
+Método de teste: `cbMultaTotalNegativoNaPrimeiraPosicaoDeveLancarExcecao`.
+
+Entrada: ALUNO, vetor [-1, 0].
+
+A especificação determina que elementos negativos devem provocar uma `IllegalArgumentException`.
+
+Entretanto, como o índice da repetição começa em 1, o elemento negativo da primeira posição não é processado.
+
+Nenhuma exceção foi lançada durante a execução.
+
+A análise do código-fonte indica que o retorno produzido é zero, embora o teste verifique exclusivamente a ocorrência da exceção.
+
+O teste evidencia que o erro de índice também compromete a validação das entradas.
+
+**CB20 — Elemento negativo na segunda posição**
+
+Método de teste: `cbMultaTotalNegativoNaSegundaPosicaoDeveLancarExcecao`.
+
+Entrada: ALUNO, vetor [0, -1].
+
+Nesse caso, o elemento negativo está em uma posição efetivamente processada pela estrutura de repetição.
+
+O método `multaTotalCentavos` encaminha o valor negativo para `multaCentavos`, que não realiza a validação exigida.
+
+Nenhuma exceção foi lançada durante a execução.
+
+A análise do código-fonte indica que o valor negativo produz uma multa de -100 centavos, embora o teste verifique exclusivamente a ocorrência da exceção.
+
+A comparação entre CB19 e CB20 demonstra dois mecanismos distintos que permitem a aceitação de entradas inválidas: a exclusão do primeiro elemento e a ausência de validação no método chamado.
+
+**CB21 — Propagação do defeito da carência do professor**
+
+Método de teste: `cbMultaTotalProfessorDeveRespeitarCarencia`.
+
+Entrada: PROFESSOR, vetor [0, 3].
+
+De acordo com a especificação, professores possuem três dias de carência.
+
+Portanto, o resultado esperado é zero.
+
+Entretanto, o método `multaCentavos` desconta apenas dois dias de carência, produzindo uma multa de 100 centavos.
+
+Esse valor é acumulado por `multaTotalCentavos`, provocando a falha observada.
+
+O teste evidencia a propagação do defeito relacionado à carência do professor.
+
+**CB22 — Propagação do defeito da tarifa progressiva**
+
+Método de teste: `cbMultaTotalDeveAplicarTarifaProgressiva`.
+
+Entrada: ALUNO, vetor [0, 11].
+
+O resultado esperado corresponde a 1000 centavos pelos dez primeiros dias e 200 centavos pelo décimo primeiro dia, totalizando 1200 centavos.
+
+Entretanto, a implementação de `multaCentavos` utiliza a tarifa de 100 centavos até o décimo primeiro dia.
+
+O resultado obtido foi 1100 centavos.
+
+O teste demonstra a propagação do defeito da transição entre as faixas de cobrança.
+
+**CB23 — Propagação da ausência do teto individual**
+
+Método de teste: `cbMultaTotalDeveRespeitarTetoIndividual`.
+
+Entrada: ALUNO, vetor [0, 31].
+
+A multa calculada antes da aplicação do teto individual corresponde a 5200 centavos.
+
+De acordo com a especificação, a multa individual deve ser limitada a 5000 centavos.
+
+Entretanto, `multaCentavos` não realiza essa limitação, retornando 5200 centavos.
+
+Como esse valor é inferior ao teto total, `multaTotalCentavos` não executa sua condição de limitação.
+
+O resultado obtido foi 5200 centavos.
+
+O teste evidencia que o teto total não substitui a necessidade de aplicação correta do teto individual.
+
+#### 5.3.4. Resultados da execução dos testes
+
+Os testes foram executados em 28/11/2026, utilizando Maven, JUnit 5, Java 17 e JaCoCo.
+
+**Execução isolada dos testes complementares de multaTotalCentavos**
+
+```powershell
+mvn "-Dtest=RegrasBibliotecaCaixaBrancaTest#cbMultaTotal*" test
+```
+
+Resultado:
+
+```text
+Tests run: 10, Failures: 7, Errors: 0, Skipped: 0
+BUILD SUCCESS
+```
+
+| Indicador | Quantidade |
+|---|---:|
+| Testes executados | 10 |
+| Testes aprovados | 3 |
+| Falhas | 7 |
+| Erros de execução | 0 |
+| Testes ignorados | 0 |
+
+**Execução de todos os testes complementares de caixa-branca**
+
+```powershell
+mvn "-Dtest=RegrasBibliotecaCaixaBrancaTest" test
+```
+
+Resultado:
+
+```text
+Tests run: 23, Failures: 12, Errors: 0, Skipped: 0
+BUILD SUCCESS
+```
+
+| Método | Testes executados | Aprovados | Falhas |
+|---|---:|---:|---:|
+| multaCentavos | 6 | 1 | 5 |
+| podeRenovar | 7 | 7 | 0 |
+| multaTotalCentavos | 10 | 3 | 7 |
+| Total | 23 | 11 | 12 |
+
+**Execução da suíte completa**
+
+```powershell
+mvn clean test
+```
+
+Resultado:
+
+```text
+Tests run: 129, Failures: 53, Errors: 0, Skipped: 0
+BUILD SUCCESS
+```
+
+| Indicador | Quantidade |
+|---|---:|
+| Testes executados | 129 |
+| Testes aprovados | 76 |
+| Falhas | 53 |
+| Erros de execução | 0 |
+| Testes ignorados | 0 |
+
+A execução completa foi finalizada às 19:19:22, com tempo total de 4,472 segundos.
+
+O relatório do JaCoCo foi gerado normalmente após a execução dos testes.
+
+A mensagem `BUILD SUCCESS` não indica que todos os testes foram aprovados. O Maven Surefire está configurado para continuar o processo de construção mesmo quando existem falhas nas asserções dos testes.
+
+#### 5.3.5. Evolução da suíte de testes
+
+| Indicador | Cobertura inicial | Após multaCentavos | Após podeRenovar | Após multaTotalCentavos |
+|---|---:|---:|---:|---:|
+| Testes executados | 106 | 112 | 119 | 129 |
+| Testes aprovados | 65 | 66 | 73 | 76 |
+| Falhas | 41 | 46 | 46 | 53 |
+| Erros de execução | 0 | 0 | 0 | 0 |
+| Testes ignorados | 0 | 0 | 0 | 0 |
+
+Foram adicionados 23 testes estruturais complementares aos 106 testes existentes.
+
+Entre os novos testes, 11 foram aprovados e 12 apresentaram falhas.
+
+O aumento da quantidade de falhas não representa uma degradação do código de produção, uma vez que a implementação fornecida pelo professor foi preservada.
+
+Esse aumento representa a identificação de novas manifestações dos defeitos existentes e o aprimoramento da capacidade de investigação da suíte de testes.
+
+#### 5.3.6. Conclusão dos testes complementares
+
+Os testes complementares de `multaTotalCentavos` permitiram investigar individualmente problemas que, durante a Fase 1, poderiam se manifestar simultaneamente em um mesmo caso de teste.
+
+A análise estrutural possibilitou neutralizar determinados defeitos por meio da escolha controlada das entradas, especialmente utilizando zero na primeira posição do vetor.
+
+O teste CB18 confirmou isoladamente a utilização incorreta da constante responsável pelo teto total.
+
+Os testes CB19 e CB20 demonstraram que a ausência de validação pode estar associada tanto à exclusão de elementos quanto à propagação de defeitos de métodos chamados.
+
+Os testes CB21, CB22 e CB23 evidenciaram a dependência de `multaTotalCentavos` em relação à implementação de `multaCentavos`.
+
+Os testes aprovados também possuem importância, pois demonstram situações em que o comportamento incorreto da implementação pode ser mascarado ou em que determinadas fronteiras são respeitadas.
+
+Conclui-se que a cobertura estrutural, mesmo quando alcança 100%, não garante a ausência de defeitos, a execução de todos os caminhos possíveis ou a correta implementação das regras de negócio.
+
+Nenhuma alteração corretiva foi realizada no código-fonte de produção, respeitando as orientações da atividade.
+
 ## 6. Análise das causas dos defeitos
 
 Seção a ser preenchida após a análise estrutural do código-fonte.

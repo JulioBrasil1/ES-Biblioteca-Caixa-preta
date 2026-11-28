@@ -81,7 +81,7 @@ class RegrasBibliotecaCaixaBrancaTest {
             regras.multaCentavos(TipoUsuario.VISITANTE, 12)
         );
     }
-    
+
     // ========================================
     // FASE 2 - CAIXA-BRANCA
     // TESTES: podeRenovar
@@ -158,5 +158,141 @@ class RegrasBibliotecaCaixaBrancaTest {
         assertFalse(regras.podeRenovar(
             TipoUsuario.VISITANTE, 1, false, true
         ));
+    }
+
+    // ========================================
+    // FASE 2 - CAIXA-BRANCA
+    // TESTES: multaTotalCentavos
+    // ========================================
+
+    // CB14 - Caminho C3
+    // Isola a exclusao do primeiro elemento.
+
+    @Test
+    void cbMultaTotalPrimeiroElementoDeveSerConsiderado() {
+        assertEquals(
+            500,
+            regras.multaTotalCentavos(
+                TipoUsuario.ALUNO, new int[]{5, 0}
+            )
+        );
+    }
+
+    // CB15 - Caminho C3
+    // Verifica o mascaramento do erro de indice.
+
+    @Test
+    void cbMultaTotalPrimeiroElementoZeroDeveSomarSegundo() {
+        assertEquals(
+            500,
+            regras.multaTotalCentavos(
+                TipoUsuario.ALUNO, new int[]{0, 5}
+            )
+        );
+    }
+
+    // CB16 - Caminho complementar a C3
+    // Verifica o valor imediatamente abaixo do teto
+    // considerando os incrementos de 100 centavos.
+
+    @Test
+    void cbMultaTotalImediatamenteAbaixoDoTeto() {
+        assertEquals(
+            9900,
+            regras.multaTotalCentavos(
+                TipoUsuario.ALUNO, new int[]{0, 29, 30, 1}
+            )
+        );
+    }
+
+    // CB17 - Caminho complementar a C3
+    // Verifica o valor exatamente no teto total.
+
+    @Test
+    void cbMultaTotalExatamenteNoTetoComPrimeiroZero() {
+        assertEquals(
+            10000,
+            regras.multaTotalCentavos(
+                TipoUsuario.ALUNO, new int[]{0, 30, 30}
+            )
+        );
+    }
+
+    // CB18 - Caminho complementar a C4
+    // Isola a utilizacao incorreta da constante de teto.
+
+    @Test
+    void cbMultaTotalAcimaDoTetoComPrimeiroZero() {
+        assertEquals(
+            10000,
+            regras.multaTotalCentavos(
+                TipoUsuario.ALUNO, new int[]{0, 30, 30, 1}
+            )
+        );
+    }
+
+    // CB19 - Caminho C3 na implementacao atual
+    // Verifica a ausencia de validacao no primeiro elemento.
+
+    @Test
+    void cbMultaTotalNegativoNaPrimeiraPosicaoDeveLancarExcecao() {
+        assertThrows(
+            IllegalArgumentException.class,
+            () -> regras.multaTotalCentavos(
+                TipoUsuario.ALUNO, new int[]{-1, 0}
+            )
+        );
+    }
+
+    // CB20 - Caminho C3 na implementacao atual
+    // Verifica a ausencia de validacao no elemento processado.
+
+    @Test
+    void cbMultaTotalNegativoNaSegundaPosicaoDeveLancarExcecao() {
+        assertThrows(
+            IllegalArgumentException.class,
+            () -> regras.multaTotalCentavos(
+                TipoUsuario.ALUNO, new int[]{0, -1}
+            )
+        );
+    }
+
+    // CB21 - Caminho C3
+    // Isola a propagacao do defeito da carencia.
+
+    @Test
+    void cbMultaTotalProfessorDeveRespeitarCarencia() {
+        assertEquals(
+            0,
+            regras.multaTotalCentavos(
+                TipoUsuario.PROFESSOR, new int[]{0, 3}
+            )
+        );
+    }
+
+    // CB22 - Caminho C3
+    // Isola a propagacao do defeito da tarifa progressiva.
+
+    @Test
+    void cbMultaTotalDeveAplicarTarifaProgressiva() {
+        assertEquals(
+            1200,
+            regras.multaTotalCentavos(
+                TipoUsuario.ALUNO, new int[]{0, 11}
+            )
+        );
+    }
+
+    // CB23 - Caminho C3
+    // Isola a propagacao da ausencia do teto individual.
+
+    @Test
+    void cbMultaTotalDeveRespeitarTetoIndividual() {
+        assertEquals(
+            5000,
+            regras.multaTotalCentavos(
+                TipoUsuario.ALUNO, new int[]{0, 31}
+            )
+        );
     }
 }
