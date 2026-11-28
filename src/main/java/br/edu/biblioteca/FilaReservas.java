@@ -22,6 +22,6 @@ public class FilaReservas {
             return Optional.empty();
         }
 
-        return Optional.of(reservas.get(0));
+        return Optional.of(reservas.remove(0));
     }
 }
