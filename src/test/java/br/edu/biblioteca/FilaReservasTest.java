@@ -24,4 +24,14 @@ class FilaReservasTest {
 
         assertEquals(Optional.empty(), fila.proximo());
     }
+
+    // TDD03 - R2: reservar um aluno aumenta o tamanho da fila.
+    @Test
+    void reservarAlunoDeveAumentarTamanho() {
+        FilaReservas fila = new FilaReservas();
+
+        fila.reservar("Ana", TipoUsuario.ALUNO);
+
+        assertEquals(1, fila.tamanho());
+    }
 }
