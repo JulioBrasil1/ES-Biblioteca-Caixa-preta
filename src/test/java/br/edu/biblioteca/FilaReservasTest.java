@@ -73,4 +73,16 @@ class FilaReservasTest {
         assertEquals(0, fila.tamanho());
         assertEquals(Optional.empty(), fila.proximo());
     }
+
+    // TDD07 - R3: professores possuem prioridade sobre alunos.
+    @Test
+    void professorDeveTerPrioridadeSobreAlunos() {
+        FilaReservas fila = new FilaReservas();
+
+        fila.reservar("Ana", TipoUsuario.ALUNO);
+        fila.reservar("Bruno", TipoUsuario.ALUNO);
+        fila.reservar("Carlos", TipoUsuario.PROFESSOR);
+
+        assertEquals(Optional.of("Carlos"), fila.proximo());
+    }
 }
