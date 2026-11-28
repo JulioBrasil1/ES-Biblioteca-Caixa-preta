@@ -44,4 +44,16 @@ class FilaReservasTest {
 
         assertEquals(Optional.of("Ana"), fila.proximo());
     }
+
+    // TDD05 - R2: proximo remove o usuario retornado.
+    @Test
+    void proximoDeveRemoverUsuarioRetornado() {
+        FilaReservas fila = new FilaReservas();
+
+        fila.reservar("Ana", TipoUsuario.ALUNO);
+
+        fila.proximo();
+
+        assertEquals(0, fila.tamanho());
+    }
 }
