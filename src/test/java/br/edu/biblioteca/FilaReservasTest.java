@@ -34,4 +34,14 @@ class FilaReservasTest {
 
         assertEquals(1, fila.tamanho());
     }
+
+    // TDD04 - R2: proximo retorna o aluno reservado.
+    @Test
+    void proximoDeveRetornarAlunoReservado() {
+        FilaReservas fila = new FilaReservas();
+
+        fila.reservar("Ana", TipoUsuario.ALUNO);
+
+        assertEquals(Optional.of("Ana"), fila.proximo());
+    }
 }
