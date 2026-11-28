@@ -600,7 +600,420 @@ Nenhuma alteração foi realizada no código-fonte da classe `RegrasBiblioteca`.
 
 ### 4.3. multaTotalCentavos
 
-Análise pendente.
+#### 4.3.1. Objetivo do método
+
+O método `multaTotalCentavos` é responsável por calcular a soma das multas associadas aos empréstimos de um usuário, considerando os dias de atraso de cada empréstimo e o teto máximo de 10000 centavos para a multa total.
+
+A análise estrutural considera as decisões condicionais, a estrutura de repetição, os limites do vetor, a acumulação dos valores e a aplicação do teto total.
+
+#### 4.3.2. Código-fonte analisado
+
+```java
+public int multaTotalCentavos(TipoUsuario tipo, int[] diasAtrasoPorEmprestimo) {
+    exigirTipo(tipo);
+    if (diasAtrasoPorEmprestimo == null) {
+        throw new IllegalArgumentException("lista de atrasos obrigatória");
+    }
+    int total = 0;
+    for (int i = 1; i < diasAtrasoPorEmprestimo.length; i++) {
+        total += multaCentavos(tipo, diasAtrasoPorEmprestimo[i]);
+    }
+    if (total > TETO_MULTA_TOTAL_CENTAVOS) {
+        total = TETO_MULTA_CENTAVOS;
+    }
+    return total;
+}
+```
+
+O código-fonte foi mantido conforme disponibilizado pelo professor.
+
+#### 4.3.3. Grafo de fluxo de controle
+
+O grafo representa os blocos de execução, as decisões condicionais e a estrutura de repetição presentes no método.
+
+As chamadas aos métodos `exigirTipo` e `multaCentavos` são consideradas operações atômicas nesta análise intraprocedural.
+
+Foi utilizado um nó de saída comum para representar tanto o encerramento excepcional explícito quanto o retorno normal.
+
+```mermaid
+flowchart TD
+    N1(["1 - Entrada"]) --> N2["2 - exigirTipo(tipo)"]
+    N2 --> N3{"3 - Vetor é nulo?"}
+    N3 -->|V| N4["4 - Lança IllegalArgumentException"]
+    N3 -->|F| N5["5 - total = 0; i = 1"]
+    N5 --> N6{"6 - i < tamanho do vetor?"}
+    N6 -->|V| N7["7 - Acumula multaCentavos; i++"]
+    N7 --> N6
+    N6 -->|F| N8{"8 - total > 10000?"}
+    N8 -->|V| N9["9 - total = 5000"]
+    N8 -->|F| N10["10 - return total"]
+    N9 --> N10
+    N4 --> N11(["11 - Saída"])
+    N10 --> N11
+```
+
+#### 4.3.4. Identificação dos nós
+
+| Nó | Descrição |
+|---|---|
+| N1 | Entrada do método |
+| N2 | Validação do tipo de usuário |
+| N3 | Verificação de vetor nulo |
+| N4 | Lançamento de IllegalArgumentException |
+| N5 | Inicialização do acumulador e do índice |
+| N6 | Verificação da condição de repetição |
+| N7 | Acumulação da multa individual e incremento do índice |
+| N8 | Verificação do teto total |
+| N9 | Atribuição do teto individual ao total |
+| N10 | Retorno do valor acumulado |
+| N11 | Saída comum do método |
+
+Os nós N3, N6 e N8 representam os três pontos de decisão.
+
+O retorno do nó N7 ao nó N6 representa a estrutura de repetição.
+
+#### 4.3.5. Complexidade ciclomática
+
+A complexidade ciclomática pode ser calculada utilizando três abordagens.
+
+**Método 1 - Quantidade de arestas e nós**
+
+O grafo apresenta:
+
+- Número de nós (N): 11.
+- Número de arestas (E): 13.
+- Número de componentes conexos: 1.
+
+Aplicando a fórmula:
+
+V(G) = E - N + 2
+
+V(G) = 13 - 11 + 2
+
+V(G) = 4
+
+**Método 2 - Número de predicados**
+
+O método apresenta três decisões:
+
+1. Verificação de vetor nulo.
+2. Condição de continuidade do laço for.
+3. Verificação do teto total.
+
+Aplicando a fórmula:
+
+V(G) = P + 1
+
+V(G) = 3 + 1
+
+V(G) = 4
+
+**Método 3 - Número de regiões**
+
+O grafo apresenta três regiões internas e uma região externa.
+
+V(G) = 3 + 1
+
+V(G) = 4
+
+**Resultado final**
+
+A complexidade ciclomática do método `multaTotalCentavos` é igual a 4.
+
+Esse resultado indica a existência de uma base formada por quatro caminhos linearmente independentes.
+
+O valor calculado manualmente coincide com o valor apresentado pelo JaCoCo.
+
+#### 4.3.6. Caminhos linearmente independentes
+
+Foram selecionados quatro caminhos linearmente independentes.
+
+**Caminho C1 - Vetor nulo**
+
+Sequência:
+
+N1 → N2 → N3 → N4 → N11
+
+Descrição:
+
+- O tipo de usuário é válido.
+- O vetor de atrasos é nulo.
+- A condição do nó N3 é verdadeira.
+- O método lança IllegalArgumentException.
+
+Exemplo de entrada:
+
+`(ALUNO, null)`
+
+Resultado esperado: IllegalArgumentException.
+
+**Caminho C2 - Nenhuma iteração**
+
+Sequência:
+
+N1 → N2 → N3 → N5 → N6 → N8 → N10 → N11
+
+Descrição:
+
+- O vetor não é nulo.
+- A condição do laço é falsa na primeira avaliação.
+- Nenhuma multa individual é acumulada.
+- O total permanece igual a zero.
+- O método retorna zero.
+
+Exemplo de entrada:
+
+`(ALUNO, [])`
+
+Resultado esperado: 0.
+
+**Caminho C3 - Uma iteração sem ultrapassar o teto**
+
+Sequência:
+
+N1 → N2 → N3 → N5 → N6 → N7 → N6 → N8 → N10 → N11
+
+Descrição:
+
+- O vetor não é nulo.
+- O laço executa uma iteração.
+- Uma multa individual é acumulada.
+- O total não ultrapassa 10000 centavos.
+- O método retorna o valor acumulado.
+
+Exemplo de entrada:
+
+`(VISITANTE, [5, 11])`
+
+Resultado esperado: 1700 centavos.
+
+Resultado obtido: 1100 centavos.
+
+**Caminho C4 - Repetição com aplicação do teto**
+
+Sequência:
+
+N1 → N2 → N3 → N5 → N6 → N7 → N6 → N8 → N9 → N10 → N11
+
+Descrição:
+
+- O vetor não é nulo.
+- O laço executa uma iteração neste exemplo.
+- O valor acumulado ultrapassa 10000 centavos.
+- A condição do nó N8 é verdadeira.
+- O método atribui incorretamente o teto individual ao total.
+- O método retorna 5000 centavos.
+
+Exemplo de entrada:
+
+`(ALUNO, [100, 100])`
+
+Resultado esperado: 10000 centavos.
+
+Resultado obtido: 5000 centavos.
+
+#### 4.3.7. Justificativa da independência dos caminhos
+
+| Caminho | Contribuição estrutural |
+|---|---|
+| C1 | Introduz a saída excepcional por vetor nulo |
+| C2 | Introduz o fluxo normal sem execução do laço |
+| C3 | Introduz a execução do corpo do laço e a aresta de retorno |
+| C4 | Introduz o ramo verdadeiro da verificação do teto total |
+
+Cada caminho acrescenta pelo menos uma aresta que não foi percorrida pelos caminhos anteriores.
+
+Portanto, os quatro caminhos constituem uma base de caminhos linearmente independentes, compatível com a complexidade ciclomática calculada.
+
+A existência de quatro caminhos independentes não significa que existam apenas quatro sequências possíveis de execução. A estrutura de repetição permite diferentes quantidades de iterações.
+
+#### 4.3.8. Associação com os testes da Fase 1
+
+Os caminhos identificados foram associados aos testes existentes da Fase 1.
+
+| Caminho | Método de teste | Entrada | Esperado | Obtido | Situação |
+|---|---|---|---|---|---|
+| C1 | multaTotalArrayNuloDeveLancarExcecao | ALUNO, null | IllegalArgumentException | IllegalArgumentException | Aprovado |
+| C2 | multaTotalArrayVazioDeveSerZero | ALUNO, [] | 0 | 0 | Aprovado |
+| C3 | multaTotalVisitanteComDoisEmprestimos | VISITANTE, [5, 11] | 1700 | 1100 | Falhou |
+| C4 | multaTotalDoisEmprestimosComAtrasoExtremo | ALUNO, [100, 100] | 10000 | 5000 | Falhou |
+
+Os resultados demonstram que os quatro caminhos selecionados já são exercitados por testes da Fase 1.
+
+Entretanto, a análise estrutural permite selecionar novos casos capazes de isolar as causas dos defeitos.
+
+#### 4.3.9. Análise da estrutura de repetição
+
+O laço presente na implementação é:
+
+```java
+for (int i = 1; i < diasAtrasoPorEmprestimo.length; i++) {
+    total += multaCentavos(tipo, diasAtrasoPorEmprestimo[i]);
+}
+```
+
+Em Java, os índices de um vetor começam em zero.
+
+Como o índice é inicializado com o valor 1, o primeiro elemento nunca é processado.
+
+| Tamanho do vetor | Iterações esperadas | Iterações realizadas |
+|---|---|---|
+| 0 | 0 | 0 |
+| 1 | 1 | 0 |
+| 2 | 2 | 1 |
+| 3 | 3 | 2 |
+| 4 | 4 | 3 |
+| n, com n maior que zero | n | n - 1 |
+
+Esse comportamento caracteriza um erro de fronteira, também conhecido como off-by-one.
+
+Quando o primeiro elemento possui multa igual a zero, o defeito pode ser mascarado, pois ignorar esse elemento não altera o resultado da soma.
+
+#### 4.3.10. Análise das causas dos defeitos
+
+**Defeito 14 - Multa total de um único empréstimo retorna zero**
+
+Trecho responsável:
+
+```java
+for (int i = 1; i < diasAtrasoPorEmprestimo.length; i++)
+```
+
+Quando o vetor possui apenas um elemento, o índice inicial é igual ao tamanho do vetor.
+
+Consequentemente, nenhuma iteração é executada e o método retorna zero, independentemente do valor da multa correspondente ao único empréstimo.
+
+**Defeito 15 - Soma incorreta das multas**
+
+O índice inicial incorreto também faz com que o primeiro empréstimo seja ignorado em vetores com múltiplos elementos.
+
+Além disso, os defeitos existentes em `multaCentavos` podem afetar os valores individuais utilizados na soma.
+
+Os defeitos 14 e 15 possuem uma causa estrutural em comum: a inicialização incorreta do índice do laço.
+
+**Defeito 16 - Cálculo incorreto da multa total de professores**
+
+Trecho relacionado:
+
+```java
+total += multaCentavos(tipo, diasAtrasoPorEmprestimo[i]);
+```
+
+O método utiliza `multaCentavos` para calcular cada multa individual.
+
+Como esse método desconta dois dias de carência em vez de três para professores, seus resultados incorretos são propagados para a multa total.
+
+A exclusão do primeiro elemento também pode interferir no resultado.
+
+Portanto, esse defeito está relacionado tanto à estrutura de repetição quanto à dependência de outro método defeituoso.
+
+**Defeito 17 - Aplicação incorreta do teto total**
+
+Trecho responsável:
+
+```java
+if (total > TETO_MULTA_TOTAL_CENTAVOS) {
+    total = TETO_MULTA_CENTAVOS;
+}
+```
+
+A condição utiliza corretamente a constante correspondente ao teto total de 10000 centavos.
+
+Entretanto, quando o limite é ultrapassado, a implementação atribui a constante `TETO_MULTA_CENTAVOS`, cujo valor é 5000 centavos.
+
+Dessa forma, o método aplica o teto individual no lugar do teto total.
+
+A exclusão do primeiro elemento também pode impedir que a condição seja alcançada em situações nas quais a soma correta deveria atingir ou ultrapassar o teto.
+
+**Defeito 18 - Ausência de validação de elementos negativos**
+
+O método verifica se o vetor é nulo, mas não valida explicitamente se seus elementos são negativos.
+
+Além disso, `multaCentavos` não rejeita corretamente valores negativos.
+
+Existem duas situações relevantes:
+
+- Um elemento negativo na posição zero é ignorado pelo laço.
+- Um elemento negativo nas demais posições é encaminhado ao método `multaCentavos`, que não lança a exceção esperada.
+
+Assim, a validação exigida pela especificação não é realizada corretamente.
+
+#### 4.3.11. Mascaramento de defeitos
+
+A análise estrutural permite identificar situações em que um teste pode ser aprovado mesmo quando existem defeitos na implementação.
+
+Considere o seguinte caso:
+
+`(ALUNO, [30, 30, 30])`
+
+De acordo com a especificação:
+
+- Primeira multa: 5000 centavos.
+- Segunda multa: 5000 centavos.
+- Terceira multa: 5000 centavos.
+- Soma antes do teto: 15000 centavos.
+- Resultado esperado após o teto: 10000 centavos.
+
+Na implementação:
+
+- O primeiro elemento é ignorado.
+- A segunda multa é acumulada: 5000 centavos.
+- A terceira multa é acumulada: 5000 centavos.
+- Total acumulado: 10000 centavos.
+- A condição `total > 10000` é falsa.
+- Resultado obtido: 10000 centavos.
+
+O teste é aprovado, mas o resultado correto ocorre apesar dos defeitos presentes na implementação.
+
+Esse exemplo demonstra que a aprovação de um teste não garante a ausência de defeitos.
+
+#### 4.3.12. Estratégia para os testes complementares
+
+A análise estrutural identificou oportunidades para a elaboração de novos testes:
+
+- Vetores com diferentes quantidades de elementos.
+- Vetores cujo primeiro elemento possui multa diferente de zero.
+- Vetores cujo primeiro elemento possui multa igual a zero.
+- Elementos negativos em diferentes posições.
+- Valores acumulados imediatamente abaixo, exatamente no limite e acima do teto total.
+- Situações que isolam o uso incorreto da constante de teto.
+- Situações que evidenciam a propagação dos defeitos de `multaCentavos`.
+
+Os novos testes serão implementados e documentados na seção 5.3.
+
+#### 4.3.13. Cobertura estrutural inicial
+
+O relatório inicial do JaCoCo apresentou os seguintes resultados para o método:
+
+| Indicador | Resultado |
+|---|---|
+| Cobertura de instruções | 100% |
+| Cobertura de ramificações | 100% |
+| Linhas cobertas | 9 de 9 |
+| Complexidade ciclomática | 4 |
+| Complexidade não coberta | 0 |
+
+A cobertura inicial demonstra que os testes existentes exercitam todas as instruções e ramificações do método.
+
+Entretanto, a cobertura de ramificações não garante a execução de todas as combinações possíveis de valores e quantidades de iterações.
+
+Os defeitos identificados demonstram que a cobertura estrutural deve ser utilizada em conjunto com testes de valores-limite, validação de entradas e verificação dos resultados esperados.
+
+#### 4.3.14. Conclusão
+
+O método `multaTotalCentavos` possui complexidade ciclomática igual a 4, com quatro caminhos linearmente independentes selecionados.
+
+A análise do código-fonte permitiu identificar causas estruturais associadas aos defeitos registrados durante a Fase 1, especialmente:
+
+- Inicialização incorreta do índice do laço.
+- Exclusão do primeiro elemento do vetor.
+- Aplicação incorreta do teto total.
+- Ausência de validação dos elementos negativos.
+- Propagação dos defeitos do método `multaCentavos`.
+
+Embora a cobertura estrutural inicial seja de 100%, os testes complementares são relevantes para isolar defeitos, explorar diferentes quantidades de iterações e reduzir situações de mascaramento.
+
+Nenhuma alteração foi realizada no código-fonte original de `RegrasBiblioteca`.
 
 ## 5. Testes estruturais complementares
 
