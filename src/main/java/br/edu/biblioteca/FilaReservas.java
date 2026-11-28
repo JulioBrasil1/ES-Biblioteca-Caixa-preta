@@ -7,10 +7,26 @@ import java.util.Optional;
 
 public class FilaReservas {
 
-    private final List<String> reservas = new ArrayList<>();
+    private record Reserva(String usuario, TipoUsuario tipo) {
+    }
+
+    private final List<Reserva> reservas = new ArrayList<>();
 
     public void reservar(String usuario, TipoUsuario tipo) {
-        reservas.add(usuario);
+        Reserva novaReserva = new Reserva(usuario, tipo);
+
+        if (tipo == TipoUsuario.PROFESSOR) {
+            int indice = 0;
+
+            while (indice < reservas.size()
+                    && reservas.get(indice).tipo() == TipoUsuario.PROFESSOR) {
+                indice++;
+            }
+
+            reservas.add(indice, novaReserva);
+        } else {
+            reservas.add(novaReserva);
+        }
     }
 
     public int tamanho() {
@@ -22,6 +38,6 @@ public class FilaReservas {
             return Optional.empty();
         }
 
-        return Optional.of(reservas.remove(0));
+        return Optional.of(reservas.remove(0).usuario());
     }
 }
