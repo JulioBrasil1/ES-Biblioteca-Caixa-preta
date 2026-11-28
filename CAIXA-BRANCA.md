@@ -326,7 +326,277 @@ Nenhuma correção foi realizada no código-fonte da classe `RegrasBiblioteca`.
 
 ### 4.2. podeRenovar
 
-Análise pendente.
+#### 4.2.1. Objetivo do método
+
+O método `podeRenovar` é responsável por determinar se um usuário pode renovar um empréstimo, considerando seu tipo, a quantidade de renovações realizadas, a existência de reservas e a situação de atraso.
+
+A análise estrutural considera as decisões condicionais, o operador ternário e a avaliação de curto-circuito dos operadores lógicos.
+
+#### 4.2.2. Código-fonte analisado
+
+```java
+public boolean podeRenovar(TipoUsuario tipo, int renovacoesFeitas,
+                           boolean possuiReserva, boolean emAtraso) {
+    exigirTipo(tipo);
+    if (renovacoesFeitas < 0) {
+        throw new IllegalArgumentException("renovações negativas");
+    }
+    int maximo = (tipo == TipoUsuario.PROFESSOR) ? 4 : 2;
+    return renovacoesFeitas < maximo && !possuiReserva && !emAtraso;
+}
+```
+
+O código-fonte foi mantido sem alterações, conforme as orientações do professor.
+
+#### 4.2.3. Grafo de fluxo de controle simplificado
+
+Na representação simplificada, são consideradas as decisões explícitas do `if` e do operador ternário. A expressão lógica de retorno é representada como um único bloco.
+
+```mermaid
+flowchart TD
+    N1(["1 - Entrada"]) --> N2["2 - exigirTipo(tipo)"]
+    N2 --> N3{"3 - renovacoesFeitas < 0?"}
+    N3 -->|V| N4["4 - Lançar IllegalArgumentException"]
+    N3 -->|F| N5{"5 - Tipo é PROFESSOR?"}
+    N5 -->|V| N6["6 - maximo = 4"]
+    N5 -->|F| N7["7 - maximo = 2"]
+    N6 --> N8["8 - Avaliar expressão lógica e retornar"]
+    N7 --> N8
+    N4 --> N9(["9 - Saída"])
+    N8 --> N9
+```
+
+A representação simplificada possui 9 nós, 10 arestas e 2 nós predicados.
+
+As chamadas de métodos auxiliares são consideradas operações atômicas, sem expansão de seus fluxos internos.
+
+#### 4.2.4. Complexidade ciclomática simplificada
+
+**Método 1 — Arestas e nós**
+
+- E = 10
+- N = 9
+- V(G) = E - N + 2
+- V(G) = 10 - 9 + 2
+- V(G) = 3
+
+**Método 2 — Nós predicados**
+
+- P = 2
+- V(G) = P + 1
+- V(G) = 2 + 1
+- V(G) = 3
+
+**Método 3 — Número de regiões**
+
+- Regiões internas: 2
+- Região externa: 1
+- V(G) = 3
+
+**Base de caminhos da representação simplificada:**
+
+| Caminho | Sequência de nós | Descrição |
+|---|---|---|
+| S1 | 1 → 2 → 3 → 5 → 7 → 8 → 9 | Usuário não professor com quantidade válida |
+| S2 | 1 → 2 → 3 → 4 → 9 | Quantidade negativa de renovações |
+| S3 | 1 → 2 → 3 → 5 → 6 → 8 → 9 | Professor com quantidade válida |
+
+Esses caminhos representam uma base da abstração simplificada, sem distinguir individualmente as condições da expressão lógica de retorno.
+
+#### 4.2.5. Grafo de fluxo de controle detalhado
+
+A expressão lógica de retorno utiliza o operador `&&`, que em Java realiza avaliação de curto-circuito.
+
+Quando uma condição é falsa, as condições seguintes não precisam ser avaliadas.
+
+A representação detalhada considera cada condição individualmente, permitindo analisar as ramificações produzidas durante a execução.
+
+```mermaid
+flowchart TD
+    N1(["1 - Entrada"]) --> N2["2 - exigirTipo(tipo)"]
+    N2 --> N3{"3 - renovacoesFeitas < 0?"}
+    N3 -->|V| N4["4 - Lançar IllegalArgumentException"]
+    N3 -->|F| N5{"5 - Tipo é PROFESSOR?"}
+    N5 -->|V| N6["6 - maximo = 4"]
+    N5 -->|F| N7["7 - maximo = 2"]
+    N6 --> N8{"8 - renovacoesFeitas < maximo?"}
+    N7 --> N8
+    N8 -->|V| N9{"9 - !possuiReserva?"}
+    N8 -->|F| N12["12 - return false"]
+    N9 -->|V| N10{"10 - !emAtraso?"}
+    N9 -->|F| N12
+    N10 -->|V| N11["11 - return true"]
+    N10 -->|F| N12
+    N4 --> N13(["13 - Saída"])
+    N11 --> N13
+    N12 --> N13
+```
+
+**Identificação dos nós:**
+
+| Nó | Descrição |
+|---|---|
+| 1 | Entrada do método |
+| 2 | Validação do tipo de usuário |
+| 3 | Verificação de quantidade negativa |
+| 4 | Lançamento de exceção |
+| 5 | Verificação do tipo PROFESSOR |
+| 6 | Atribuição do máximo de quatro renovações |
+| 7 | Atribuição do máximo de duas renovações |
+| 8 | Verificação do limite de renovações |
+| 9 | Verificação da ausência de reserva |
+| 10 | Verificação da ausência de atraso |
+| 11 | Retorno verdadeiro |
+| 12 | Retorno falso |
+| 13 | Saída do método |
+
+**Identificação das arestas:**
+
+| Aresta | Origem | Destino |
+|---|---:|---:|
+| A1 | 1 | 2 |
+| A2 | 2 | 3 |
+| A3 | 3 | 4 |
+| A4 | 3 | 5 |
+| A5 | 5 | 6 |
+| A6 | 5 | 7 |
+| A7 | 6 | 8 |
+| A8 | 7 | 8 |
+| A9 | 8 | 9 |
+| A10 | 8 | 12 |
+| A11 | 9 | 10 |
+| A12 | 9 | 12 |
+| A13 | 10 | 11 |
+| A14 | 10 | 12 |
+| A15 | 4 | 13 |
+| A16 | 11 | 13 |
+| A17 | 12 | 13 |
+
+O grafo detalhado possui 13 nós, 17 arestas e 5 nós predicados.
+
+#### 4.2.6. Complexidade ciclomática detalhada
+
+**Método 1 — Arestas e nós**
+
+- E = 17
+- N = 13
+- V(G) = E - N + 2
+- V(G) = 17 - 13 + 2
+- V(G) = 6
+
+**Método 2 — Nós predicados**
+
+- P = 5
+- V(G) = P + 1
+- V(G) = 5 + 1
+- V(G) = 6
+
+**Método 3 — Número de regiões**
+
+- Regiões internas: 5
+- Região externa: 1
+- V(G) = 6
+
+**Comparação dos resultados:**
+
+| Método de cálculo | Simplificado | Detalhado |
+|---|---:|---:|
+| Arestas e nós | 3 | 6 |
+| Nós predicados | 3 | 6 |
+| Número de regiões | 3 | 6 |
+| JaCoCo | — | 6 |
+
+A diferença entre as representações ocorre porque o grafo simplificado mantém a expressão lógica de retorno como um único bloco, enquanto o grafo detalhado considera as decisões individuais decorrentes da avaliação de curto-circuito.
+
+O resultado do grafo detalhado coincide com a complexidade contabilizada pelo JaCoCo.
+
+#### 4.2.7. Caminhos linearmente independentes
+
+Considerando o grafo detalhado, a complexidade ciclomática igual a 6 permite selecionar uma base composta por seis caminhos linearmente independentes.
+
+| Caminho | Sequência de nós | Descrição |
+|---|---|---|
+| C1 | 1 → 2 → 3 → 5 → 7 → 8 → 9 → 10 → 11 → 13 | Usuário não professor autorizado a renovar |
+| C2 | 1 → 2 → 3 → 4 → 13 | Quantidade negativa de renovações |
+| C3 | 1 → 2 → 3 → 5 → 6 → 8 → 9 → 10 → 11 → 13 | Professor autorizado a renovar |
+| C4 | 1 → 2 → 3 → 5 → 7 → 8 → 12 → 13 | Limite de renovações atingido |
+| C5 | 1 → 2 → 3 → 5 → 7 → 8 → 9 → 12 → 13 | Renovação impedida por reserva |
+| C6 | 1 → 2 → 3 → 5 → 7 → 8 → 9 → 10 → 12 → 13 | Renovação impedida por atraso |
+
+O caminho C1 foi utilizado como caminho-base.
+
+Os demais caminhos introduzem arestas ainda não percorridas:
+
+- C2: lançamento de exceção por quantidade negativa.
+- C3: atribuição do limite específico para professores.
+- C4: bloqueio pelo limite de renovações.
+- C5: bloqueio pela existência de reserva.
+- C6: bloqueio pela existência de atraso.
+
+#### 4.2.8. Associação aos testes existentes
+
+Os testes desenvolvidos na Fase 1 já contemplam entradas capazes de percorrer os seis caminhos independentes identificados.
+
+| Caminho | Tipo | Renovações | Reserva | Atraso | Esperado | Obtido |
+|---|---|---:|---|---|---|---|
+| C1 | ALUNO | 0 | false | false | true | true |
+| C2 | ALUNO | -1 | false | false | Exceção | Exceção |
+| C3 | PROFESSOR | 0 | false | false | true | true |
+| C4 | ALUNO | 2 | false | false | false | false |
+| C5 | ALUNO | 0 | true | false | false | false |
+| C6 | ALUNO | 0 | false | true | false | false |
+
+**Métodos de teste correspondentes:**
+
+| Caminho | Método de teste |
+|---|---|
+| C1 | `renovarAlunoSemRenovacoesDevePermitir` |
+| C2 | `renovarComQuantidadeNegativaDeveLancarExcecao` |
+| C3 | `renovarProfessorSemRenovacoesDevePermitir` |
+| C4 | `renovarAlunoComDuasRenovacoesDeveBloquear` |
+| C5 | `renovarAlunoComReservaDeveBloquear` |
+| C6 | `renovarAlunoEmAtrasoDeveBloquear` |
+
+Os três testes com falha identificados na Fase 1 também podem ser associados aos caminhos do grafo.
+
+| Teste | Caminho | Esperado | Obtido |
+|---|---|---|---|
+| Professor com três renovações | C3 | false | true |
+| Visitante sem renovações | C1 | false | true |
+| Visitante com uma renovação | C1 | false | true |
+
+Isso demonstra que diferentes entradas podem percorrer o mesmo caminho estrutural e apresentar resultados funcionalmente corretos ou incorretos.
+
+#### 4.2.9. Causas dos defeitos identificados
+
+A análise do código-fonte permitiu identificar as causas dos defeitos registrados durante a Fase 1.
+
+| Defeito | Causa identificada |
+|---|---|
+| 12 — Limite incorreto para professores | O operador ternário atribui o máximo de quatro renovações aos professores, embora a especificação determine três. |
+| 13 — Renovação indevida para visitantes | O operador ternário atribui o máximo de duas renovações a todos os usuários que não são professores, incluindo visitantes, que não deveriam possuir direito à renovação. |
+
+As condições relacionadas à existência de reserva e atraso funcionaram corretamente nos casos avaliados durante a Fase 1.
+
+#### 4.2.10. Cobertura inicial do método
+
+| Métrica | Resultado |
+|---|---:|
+| Cobertura de instruções | 100% |
+| Cobertura de ramificações | 100% |
+| Linhas cobertas | 5 de 5 |
+| Complexidade JaCoCo | 6 |
+| Complexidade não coberta | 0 |
+
+Na Fase 1, foram executados 23 testes específicos para o método `podeRenovar`, dos quais 20 foram aprovados e 3 apresentaram falhas.
+
+A cobertura integral das instruções e ramificações demonstra que todas as decisões contabilizadas pelo JaCoCo foram exercitadas.
+
+Entretanto, a cobertura estrutural não garante a correção funcional do método, conforme demonstrado pelos defeitos relacionados aos limites de renovação de professores e visitantes.
+
+Testes complementares serão elaborados para explorar outras combinações das condições e os valores-limite identificados durante a análise estrutural.
+
+Nenhuma alteração foi realizada no código-fonte da classe `RegrasBiblioteca`.
 
 ### 4.3. multaTotalCentavos
 
