@@ -2484,13 +2484,302 @@ O histórico da Fase 1 foi preservado, e nenhuma alteração foi realizada no c�
 
 ## 7. Comparação entre cobertura inicial e final
 
-| Métrica da classe RegrasBiblioteca | Inicial | Final |
-|---|---:|---:|
-| Cobertura de instruções | 100% | A medir |
-| Cobertura de ramificações | 100% | A medir |
-| Cobertura de linhas | 100% | A medir |
-| Cobertura de métodos | 100% | A medir |
+### 7.1. Objetivo da comparação
+
+Esta seção apresenta a comparação entre os resultados obtidos inicialmente, utilizando a suíte de testes desenvolvida na Fase 1, e os resultados finais, após a análise estrutural, a implementação dos testes complementares de caixa-branca e a revisão dos casos de teste de `dataDevolucao`.
+
+A comparação considera tanto as métricas de cobertura fornecidas pelo JaCoCo quanto a evolução da quantidade de testes e da capacidade de identificação e investigação de defeitos.
+
+### 7.2. Execução final da suíte de testes
+
+A execução final foi realizada em 28/11/2026, utilizando o seguinte comando:
+
+```bash
+mvn clean test
+```
+
+O comando `clean` remove os arquivos gerados anteriormente, permitindo que os relatórios sejam produzidos a partir de uma nova execução completa da suíte.
+
+**Ambiente de execução:**
+
+- Java: 17.0.21.1.
+- Apache Maven: 3.10.2.
+- JUnit Jupiter: 5.11.3.
+- Maven Surefire: 3.5.2.
+- JaCoCo: 0.8.12.
+
+**Resultado obtido:**
+
+```text
+Tests run: 130, Failures: 54, Errors: 0, Skipped: 0
+
+BUILD SUCCESS
+
+Total time: 4.851 s
+Finished at: 2026-11-28T19:40:54-03:00
+```
+
+A distribuição dos resultados por classe de teste foi a seguinte:
+
+| Classe de teste | Executados | Aprovados | Falhas | Erros | Ignorados |
+|---|---:|---:|---:|---:|---:|
+| `ExemploTest` | 1 | 1 | 0 | 0 | 0 |
+| `RegrasBibliotecaTest` | 106 | 64 | 42 | 0 | 0 |
+| `RegrasBibliotecaCaixaBrancaTest` | 23 | 11 | 12 | 0 | 0 |
+| **Total** | **130** | **76** | **54** | **0** | **0** |
+
+O resultado `BUILD SUCCESS` não significa que todos os testes foram aprovados. O projeto utiliza a configuração `testFailureIgnore`, que permite a conclusão da execução do Maven mesmo quando existem falhas nos testes.
+
+As falhas foram registradas pelo Maven Surefire e permanecem disponíveis nos relatórios individuais.
+
+### 7.3. Cobertura final geral do projeto
+
+O relatório geral foi gerado pelo JaCoCo e disponibilizado no seguinte caminho:
+
+```text
+target/site/jacoco/index.html
+```
+
+Os resultados finais foram:
+
+| Métrica | Total | Cobertos | Não cobertos | Cobertura |
+|---|---:|---:|---:|---:|
+| Instruções | 204 | 204 | 0 | 100% |
+| Ramificações | 40 | 40 | 0 | 100% |
+| Linhas | 50 | 50 | 0 | 100% |
+| Métodos | 10 | 10 | 0 | 100% |
+| Classes | 2 | 2 | 0 | 100% |
+
+A complexidade total registrada pelo JaCoCo foi de 31, com complexidade não coberta igual a zero.
+
+**Evidência experimental:**
+
+![Relatório final geral do JaCoCo](docs/evidencias/jacoco-final-geral.png)
+
+### 7.4. Cobertura final da classe RegrasBiblioteca
+
+O relatório individual da classe `RegrasBiblioteca` foi disponibilizado no seguinte caminho:
+
+```text
+target/site/jacoco/br.edu.biblioteca/RegrasBiblioteca.html
+```
+
+Os resultados finais foram:
+
+| Métrica | Total | Cobertos | Não cobertos | Cobertura |
+|---|---:|---:|---:|---:|
+| Instruções | 183 | 183 | 0 | 100% |
+| Ramificações | 40 | 40 | 0 | 100% |
+| Linhas | 46 | 46 | 0 | 100% |
+| Métodos | 9 | 9 | 0 | 100% |
+
+A complexidade total da classe foi de 30, com complexidade não coberta igual a zero.
+
+**Evidência experimental:**
+
+![Relatório final da classe RegrasBiblioteca](docs/evidencias/jacoco-final-regras-biblioteca.png)
+
+### 7.5. Cobertura individual dos métodos
+
+A tabela a seguir apresenta os resultados finais de cobertura e complexidade de cada método da classe `RegrasBiblioteca`, conforme o relatório do JaCoCo.
+
+| Método | Instruções | Ramificações | Complexidade | Complexidade não coberta | Linhas cobertas |
+|---|---:|---:|---:|---:|---:|
+| `prazoDias` | 100% | 100% | 3 | 0 | 5/5 |
+| `dataDevolucao` | 100% | 100% | 3 | 0 | 6/6 |
+| `limiteEmprestimos` | 100% | 100% | 3 | 0 | 5/5 |
+| `multaCentavos` | 100% | 100% | 3 | 0 | 8/8 |
+| `podeEmprestar` | 100% | 100% | 5 | 0 | 4/4 |
+| `podeRenovar` | 100% | 100% | 6 | 0 | 5/5 |
+| `multaTotalCentavos` | 100% | 100% | 4 | 0 | 9/9 |
+| `exigirTipo` | 100% | 100% | 2 | 0 | 3/3 |
+| `RegrasBiblioteca()` | 100% | N/A | 1 | 0 | 1/1 |
+| **Total** | **100%** | **100%** | **30** | **0** | **46/46** |
+
+A indicação N/A representa a ausência de ramificações no construtor, não caracterizando uma deficiência de cobertura.
+
+### 7.6. Comparação entre cobertura inicial e final
+
+#### 7.6.1. Cobertura geral do projeto
+
+| Métrica | Inicial | Final | Variação |
+|---|---:|---:|---:|
+| Instruções cobertas | 204/204 | 204/204 | 0 |
+| Ramificações cobertas | 40/40 | 40/40 | 0 |
+| Linhas cobertas | 50/50 | 50/50 | 0 |
+| Métodos cobertos | 10/10 | 10/10 | 0 |
+| Classes cobertas | 2/2 | 2/2 | 0 |
+| Cobertura de instruções | 100% | 100% | 0 p.p. |
+| Cobertura de ramificações | 100% | 100% | 0 p.p. |
+| Complexidade total | 31 | 31 | 0 |
+| Complexidade não coberta | 0 | 0 | 0 |
+
+#### 7.6.2. Cobertura da classe RegrasBiblioteca
+
+| Métrica | Inicial | Final | Variação |
+|---|---:|---:|---:|
+| Instruções cobertas | 183/183 | 183/183 | 0 |
+| Ramificações cobertas | 40/40 | 40/40 | 0 |
+| Linhas cobertas | 46/46 | 46/46 | 0 |
+| Métodos cobertos | 9/9 | 9/9 | 0 |
+| Cobertura de instruções | 100% | 100% | 0 p.p. |
+| Cobertura de ramificações | 100% | 100% | 0 p.p. |
+| Complexidade total | 30 | 30 | 0 |
+| Complexidade não coberta | 0 | 0 | 0 |
+
+A cobertura inicial já atingia 100% das instruções e ramificações contabilizadas pelo JaCoCo.
+
+Por esse motivo, não era possível aumentar esses percentuais com a inclusão de novos testes. Entretanto, a manutenção da cobertura máxima demonstra que a ampliação e a revisão da suíte não provocaram perda de cobertura estrutural.
+
+### 7.7. Evolução da suíte de testes
+
+Durante a Fase 2, a suíte foi ampliada progressivamente, conforme a análise estrutural dos métodos selecionados.
+
+| Etapa | Testes executados | Aprovados | Falhas | Erros | Ignorados |
+|---|---:|---:|---:|---:|---:|
+| Suíte inicial da Fase 1 | 106 | 65 | 41 | 0 | 0 |
+| Após testes de `multaCentavos` | 112 | 66 | 46 | 0 | 0 |
+| Após testes de `podeRenovar` | 119 | 73 | 46 | 0 | 0 |
+| Após testes de `multaTotalCentavos` | 129 | 76 | 53 | 0 | 0 |
+| Após revisão de `dataDevolucao` | 130 | 76 | 54 | 0 | 0 |
+
+A evolução pode ser resumida da seguinte maneira:
+
+| Indicador | Inicial | Final | Diferença |
+|---|---:|---:|---:|
+| Testes executados | 106 | 130 | +24 |
+| Testes aprovados | 65 | 76 | +11 |
+| Falhas registradas | 41 | 54 | +13 |
+| Erros de execução | 0 | 0 | 0 |
+| Testes ignorados | 0 | 0 | 0 |
+| Grupos de defeitos documentados | 18 | 18 | 0 |
+
+O aumento percentual da quantidade de testes foi calculado por:
+
+```text
+Aumento percentual = ((130 - 106) / 106) × 100
+
+Aumento percentual = 22,64%
+```
+
+Portanto, a suíte apresentou um crescimento de aproximadamente 22,64% em relação à quantidade inicial de testes.
+
+O aumento de 24 testes corresponde a 23 testes estruturais complementares e um novo caso de teste associado à revisão de `dataDevolucao`.
+
+### 7.8. Contribuição dos testes estruturais complementares
+
+Os testes implementados especificamente para a análise de caixa-branca apresentaram os seguintes resultados:
+
+| Método | Testes adicionais | Aprovados | Falhas |
+|---|---:|---:|---:|
+| `multaCentavos` | 6 | 1 | 5 |
+| `podeRenovar` | 7 | 7 | 0 |
+| `multaTotalCentavos` | 10 | 3 | 7 |
+| **Total** | **23** | **11** | **12** |
+
+Os testes complementares permitiram:
+
+- Investigar valores-limite relacionados às multas e aos períodos de carência.
+- Verificar o tratamento de entradas negativas para diferentes tipos de usuários.
+- Explorar os limites de renovação implementados incorretamente.
+- Investigar situações nas quais uma condição pode mascarar o efeito de outra.
+- Confirmar que o primeiro elemento do vetor de atrasos é ignorado.
+- Isolar o comportamento incorreto do teto da multa total.
+- Verificar a propagação dos defeitos de `multaCentavos` para `multaTotalCentavos`.
+- Confirmar comportamentos corretos em cenários complementares.
+
+A revisão adicional de `dataDevolucao` também permitiu corrigir expectativas inconsistentes dos testes originais e confirmar experimentalmente as duas manifestações do Defeito 02.
+
+### 7.9. Interpretação do aumento de falhas
+
+A quantidade de falhas passou de 41 para 54 durante a Fase 2.
+
+Esse aumento não representa uma deterioração do código-fonte de produção, uma vez que a implementação fornecida pelo professor foi preservada.
+
+As 13 falhas adicionais correspondem à diferença líquida observada após a inclusão dos testes estruturais complementares e a revisão dos testes de devolução.
+
+Também não representam necessariamente 13 novos defeitos independentes. Diferentes casos de teste podem revelar manifestações distintas de uma mesma causa interna.
+
+Por esse motivo, foram mantidos os 18 grupos de defeitos documentados, complementando suas evidências e explicações por meio da análise estrutural.
+
+### 7.10. Limitações das métricas de cobertura
+
+A cobertura de instruções indica quais instruções do código foram executadas durante os testes.
+
+A cobertura de ramificações indica quais alternativas das decisões contabilizadas pela ferramenta foram exercitadas.
+
+Entretanto, atingir 100% nessas métricas não garante:
+
+- Ausência de defeitos na implementação.
+- Conformidade integral com a especificação.
+- Cobertura de todos os caminhos possíveis.
+- Cobertura de todas as combinações de entradas.
+- Verificação de todos os valores-limite relevantes.
+- Ausência de situações de mascaramento de defeitos.
+- Correção dos resultados esperados definidos nos próprios testes.
+
+Além disso, a execução de uma instrução não significa necessariamente que seu comportamento tenha sido verificado por uma asserção adequada.
+
+A própria suíte desenvolvida demonstra essa limitação, pois apresenta 100% de cobertura estrutural segundo o JaCoCo e, simultaneamente, registra 54 falhas.
+
+Assim, as métricas de cobertura devem ser utilizadas em conjunto com a análise da especificação, a qualidade dos casos de teste e a investigação das causas dos defeitos.
+
+### 7.11. Considerações sobre a comparação
+
+Embora os percentuais de cobertura tenham permanecido inalterados, a Fase 2 proporcionou uma ampliação qualitativa e quantitativa da suíte de testes.
+
+O principal ganho não foi o aumento percentual da cobertura, mas o aprofundamento da análise dos comportamentos internos da implementação.
+
+A utilização dos grafos de fluxo de controle, da complexidade ciclomática e dos caminhos independentes permitiu direcionar os testes para situações específicas, complementando as técnicas de caixa-preta empregadas anteriormente.
+
+Os resultados demonstram que a cobertura estrutural é um indicador importante, mas não deve ser utilizada isoladamente como medida da qualidade de uma suíte de testes.
+
+---
 
 ## 8. Conclusão
 
-Seção a ser preenchida após a conclusão dos testes de caixa-branca.
+A Fase 2 teve como objetivo complementar os testes funcionais desenvolvidos na Fase 1 por meio da aplicação de técnicas de teste de caixa-branca.
+
+Com a disponibilização do código-fonte da classe `RegrasBiblioteca`, tornou-se possível analisar diretamente a estrutura interna dos métodos, identificar decisões, condições, estruturas de repetição e dependências entre funcionalidades.
+
+Foram realizadas análises estruturais detalhadas dos métodos `multaCentavos`, `podeRenovar` e `multaTotalCentavos`, incluindo:
+
+- Construção dos grafos de fluxo de controle.
+- Identificação dos nós e das arestas.
+- Cálculo da complexidade ciclomática.
+- Identificação de caminhos independentes.
+- Associação dos caminhos aos casos de teste existentes.
+- Elaboração de testes estruturais complementares.
+- Investigação das causas internas dos defeitos.
+
+A análise da complexidade ciclomática também permitiu compreender as diferenças entre uma representação simplificada do fluxo de controle e uma representação detalhada das condições compostas, especialmente no método `podeRenovar`.
+
+A suíte inicial, composta por 106 testes, já apresentava 100% de cobertura de instruções e ramificações segundo o JaCoCo.
+
+Após a implementação de 23 testes estruturais complementares e a inclusão de um novo teste durante a revisão de `dataDevolucao`, a suíte passou a conter 130 testes, representando um crescimento de aproximadamente 22,64%.
+
+A execução final apresentou:
+
+- 130 testes executados.
+- 76 testes aprovados.
+- 54 falhas registradas.
+- Nenhum erro de execução.
+- Nenhum teste ignorado.
+- 100% de cobertura de instruções.
+- 100% de cobertura de ramificações.
+- 100% de cobertura de linhas.
+- 100% de cobertura de métodos.
+
+Os 18 grupos de defeitos documentados na Fase 1 foram analisados com base no código-fonte, permitindo identificar suas causas internas, relações de dependência e possíveis situações de mascaramento.
+
+Também foi identificada e corrigida uma inconsistência nos casos de teste originais de `dataDevolucao`, demonstrando a importância da revisão dos próprios testes durante o processo de verificação e validação de software.
+
+As falhas encontradas foram mantidas intencionalmente, pois o objetivo do trabalho consiste em identificar e documentar os comportamentos que não atendem à especificação, e não corrigir a implementação fornecida pelo professor.
+
+Nenhuma alteração corretiva foi realizada no código-fonte de produção da classe `RegrasBiblioteca`.
+
+Conclui-se que as técnicas de caixa-preta e caixa-branca são complementares. Enquanto os testes de caixa-preta permitem verificar o comportamento externo do sistema com base na especificação, os testes de caixa-branca possibilitam investigar sua estrutura interna, direcionar novos casos de teste e compreender as causas dos defeitos.
+
+A manutenção de 100% de cobertura estrutural, mesmo diante das falhas identificadas, evidencia que a cobertura não deve ser interpretada como garantia de ausência de defeitos.
+
+Dessa forma, a Fase 2 contribuiu para o aprimoramento da suíte de testes, da documentação técnica e da compreensão dos mecanismos internos responsáveis pelos comportamentos observados.
