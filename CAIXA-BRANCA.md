@@ -334,7 +334,118 @@ Análise pendente.
 
 ## 5. Testes estruturais complementares
 
-Seção a ser preenchida após a análise dos grafos de fluxo de controle e dos caminhos independentes.
+### 5.1. Testes complementares de multaCentavos
+
+#### 5.1.1. Objetivo
+
+Os testes complementares de caixa-branca foram elaborados a partir da análise estrutural do método `multaCentavos`, considerando seu grafo de fluxo de controle, seus caminhos de execução e as causas dos defeitos identificados.
+
+Embora os testes da Fase 1 já apresentem cobertura integral das instruções e ramificações do método, novos casos foram selecionados para explorar comportamentos específicos da implementação, isolar defeitos e complementar as evidências existentes.
+
+Os testes foram implementados na classe `RegrasBibliotecaCaixaBrancaTest.java`, preservando os testes desenvolvidos durante a Fase 1.
+
+#### 5.1.2. Casos de teste complementares
+
+| ID | Caminho | Tipo de usuário | Dias de atraso | Resultado esperado | Resultado obtido | Situação |
+|---|---|---|---:|---|---|---|
+| CB01 | C2 | PROFESSOR | -1 | IllegalArgumentException | Nenhuma exceção | Falha |
+| CB02 | C1 | VISITANTE | -1 | IllegalArgumentException | Nenhuma exceção | Falha |
+| CB03 | C2 | PROFESSOR | 12 | 900 | 1000 | Falha |
+| CB04 | C4 | PROFESSOR | 32 | 4800 | 5000 | Falha |
+| CB05 | C3 | VISITANTE | 31 | 5000 | 5200 | Falha |
+| CB06 | C3 | VISITANTE | 12 | 1400 | 1400 | Aprovado |
+
+Os valores monetários são expressos em centavos.
+
+#### 5.1.3. Justificativa dos casos de teste
+
+**CB01 — Professor com atraso negativo**
+
+Verifica a ausência de validação de dias negativos no caminho destinado aos professores. A utilização de `Math.max(0, diasAtraso - 2)` mascara a entrada inválida, permitindo que o método termine normalmente. Relacionado ao Defeito 07.
+
+**CB02 — Visitante com atraso negativo**
+
+Verifica a ausência de validação de dias negativos no caminho que não aplica carência. A análise do código indica que o valor negativo é utilizado diretamente no cálculo da multa. Relacionado ao Defeito 07.
+
+**CB03 — Professor com 12 dias de atraso**
+
+Isola o defeito da carência incorreta, mantendo tanto o cálculo esperado quanto o cálculo realizado pela implementação dentro da tarifa simples. A especificação determina três dias de carência, enquanto o código aplica apenas dois. Relacionado ao Defeito 05.
+
+**CB04 — Professor com 32 dias de atraso**
+
+Verifica o efeito da carência incorreta próximo ao teto individual da multa. A implementação alcança 5000 centavos um dia antes do previsto pela especificação. Relacionado ao Defeito 05.
+
+**CB05 — Visitante com 31 dias de atraso**
+
+Verifica a ausência de aplicação do teto individual de 5000 centavos para visitantes. O método retorna 5200 centavos, ultrapassando o limite especificado. Relacionado ao Defeito 06.
+
+**CB06 — Visitante com 12 dias de atraso**
+
+Verifica a aplicação da tarifa progressiva após a fronteira defeituosa do 11º dia. O resultado obtido corresponde ao comportamento esperado, demonstrando que a fórmula progressiva funciona corretamente para essa entrada.
+
+#### 5.1.4. Execução dos testes
+
+Comando utilizado:
+
+```powershell
+mvn "-Dtest=RegrasBibliotecaCaixaBrancaTest" test
+```
+
+Resultado obtido em 28/11/2026:
+
+```text
+Tests run: 6, Failures: 5, Errors: 0, Skipped: 0
+BUILD SUCCESS
+```
+
+| Indicador | Quantidade |
+|---|---:|
+| Testes executados | 6 |
+| Testes aprovados | 1 |
+| Falhas | 5 |
+| Erros | 0 |
+| Testes ignorados | 0 |
+
+Os resultados obtidos coincidiram com as previsões realizadas durante a análise estrutural.
+
+O Maven apresentou `BUILD SUCCESS` devido à configuração `testFailureIgnore`, que permite a continuidade do build mesmo quando existem falhas nos testes.
+
+**Execução da suíte completa após a inclusão dos testes complementares**
+
+Comando utilizado:
+
+```powershell
+mvn clean test
+```
+
+Resultado obtido em 28/11/2026:
+
+```text
+Tests run: 112, Failures: 46, Errors: 0, Skipped: 0
+BUILD SUCCESS
+```
+
+| Indicador | Antes | Depois |
+|---|---:|---:|
+| Testes executados | 106 | 112 |
+| Testes aprovados | 65 | 66 |
+| Falhas | 41 | 46 |
+| Erros | 0 | 0 |
+| Testes ignorados | 0 | 0 |
+
+A inclusão dos seis testes complementares não alterou os resultados dos testes da Fase 1. Foram acrescentados um teste aprovado e cinco testes que evidenciam manifestações dos defeitos existentes.
+
+O relatório do JaCoCo foi gerado normalmente após a execução da suíte completa.
+
+#### 5.1.5. Conclusão
+
+Os testes complementares reforçaram as evidências dos defeitos identificados na Fase 1, especialmente aqueles relacionados à carência dos professores, à ausência de validação de entradas negativas e à ausência de aplicação do teto individual da multa.
+
+A análise demonstra que atingir 100% de cobertura de instruções e ramificações não garante a ausência de defeitos nem a correção funcional do método.
+
+Os resultados esperados permaneceram fundamentados na especificação do projeto.
+
+Nenhuma alteração foi realizada no código-fonte da classe `RegrasBiblioteca`.
 
 ## 6. Análise das causas dos defeitos
 
