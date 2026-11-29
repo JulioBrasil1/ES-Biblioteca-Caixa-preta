@@ -16,10 +16,7 @@ public class FilaReservas {
 
     public void reservar(String usuario, TipoUsuario tipo) {
 
-        if (usuario == null || usuario.isBlank()) {
-            throw new IllegalArgumentException(
-                    "Usuario obrigatorio");
-        }
+        validarUsuario(usuario);
 
         if (tipo == null) {
             throw new IllegalArgumentException(
@@ -33,11 +30,9 @@ public class FilaReservas {
         }
 
         // R5 - Impedir reservas duplicadas.
-        for (Reserva reserva : reservas) {
-            if (reserva.usuario().equals(usuario)) {
-                throw new IllegalStateException(
-                        "Usuario ja possui reserva");
-            }
+        if (buscarIndice(usuario) != -1) {
+            throw new IllegalStateException(
+                    "Usuario ja possui reserva");
         }
 
         // R6 - Respeitar a capacidade maxima.
@@ -48,6 +43,7 @@ public class FilaReservas {
 
         Reserva novaReserva = new Reserva(usuario, tipo);
 
+        // R3 - Professores possuem prioridade.
         if (tipo == TipoUsuario.PROFESSOR) {
             int indice = 0;
 
@@ -58,14 +54,17 @@ public class FilaReservas {
 
             reservas.add(indice, novaReserva);
         } else {
+            // R2 - Alunos seguem a ordem de chegada.
             reservas.add(novaReserva);
         }
     }
 
+    // R1 - Consultar o tamanho da fila.
     public int tamanho() {
         return reservas.size();
     }
 
+    // R1 e R2 - Remover e retornar o primeiro usuario.
     public Optional<String> proximo() {
         if (reservas.isEmpty()) {
             return Optional.empty();
@@ -76,36 +75,41 @@ public class FilaReservas {
 
     // R7 - Cancelar uma reserva existente.
     public boolean cancelar(String usuario) {
+        validarUsuario(usuario);
 
-        if (usuario == null || usuario.isBlank()) {
-            throw new IllegalArgumentException(
-                    "Usuario obrigatorio");
+        int indice = buscarIndice(usuario);
+
+        if (indice == -1) {
+            return false;
         }
 
-        for (int i = 0; i < reservas.size(); i++) {
-            if (reservas.get(i).usuario().equals(usuario)) {
-                reservas.remove(i);
-                return true;
-            }
-        }
-
-        return false;
+        reservas.remove(indice);
+        return true;
     }
 
     // R8 - Consultar a posicao do usuario.
     public int posicao(String usuario) {
+        validarUsuario(usuario);
 
+        return buscarIndice(usuario) + 1;
+    }
+
+    // Validacao compartilhada pelos metodos publicos.
+    private void validarUsuario(String usuario) {
         if (usuario == null || usuario.isBlank()) {
             throw new IllegalArgumentException(
                     "Usuario obrigatorio");
         }
+    }
 
+    // Retorna o indice do usuario ou -1 quando inexistente.
+    private int buscarIndice(String usuario) {
         for (int i = 0; i < reservas.size(); i++) {
             if (reservas.get(i).usuario().equals(usuario)) {
-                return i + 1;
+                return i;
             }
         }
 
-        return 0;
+        return -1;
     }
 }
