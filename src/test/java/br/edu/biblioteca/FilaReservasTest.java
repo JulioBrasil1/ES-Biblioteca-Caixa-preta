@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Test;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class FilaReservasTest {
 
@@ -125,4 +126,100 @@ class FilaReservasTest {
         assertEquals(0, fila.tamanho());
         assertEquals(Optional.empty(), fila.proximo());
     }
+
+    // TDD10 - R4: visitantes nao podem reservar.
+    @Test
+    void visitanteNaoDeveReservar() {
+        FilaReservas fila = new FilaReservas();
+
+        assertThrows(IllegalStateException.class,
+                () -> fila.reservar("Ana", TipoUsuario.VISITANTE));
+
+        assertEquals(0, fila.tamanho());
+    }
+
+    // TDD11 - R5: usuario duplicado deve ser rejeitado.
+    @Test
+    void usuarioDuplicadoDeveSerRejeitado() {
+        FilaReservas fila = new FilaReservas();
+
+        fila.reservar("Ana", TipoUsuario.ALUNO);
+
+        assertThrows(IllegalStateException.class,
+                () -> fila.reservar("Ana", TipoUsuario.ALUNO));
+
+        assertEquals(1, fila.tamanho());
+    }
+
+    // TDD12 - R5: mudar o tipo nao permite duplicidade.
+    @Test
+    void usuarioDuplicadoComTipoDiferenteDeveSerRejeitado() {
+        FilaReservas fila = new FilaReservas();
+
+        fila.reservar("Ana", TipoUsuario.ALUNO);
+
+        assertThrows(IllegalStateException.class,
+                () -> fila.reservar("Ana", TipoUsuario.PROFESSOR));
+
+        assertEquals(1, fila.tamanho());
+    }
+
+    // TDD13 - R6: cinco reservas sao permitidas.
+    @Test
+    void filaDeveAceitarCincoReservas() {
+        FilaReservas fila = new FilaReservas();
+
+        for (int i = 1; i <= 5; i++) {
+            fila.reservar("Aluno" + i, TipoUsuario.ALUNO);
+        }
+
+        assertEquals(5, fila.tamanho());
+    }
+
+    // TDD14 - R6: sexta reserva de aluno deve ser rejeitada.
+    @Test
+    void sextaReservaDeAlunoDeveSerRejeitada() {
+        FilaReservas fila = new FilaReservas();
+
+        for (int i = 1; i <= 5; i++) {
+            fila.reservar("Aluno" + i, TipoUsuario.ALUNO);
+        }
+
+        assertThrows(IllegalStateException.class,
+                () -> fila.reservar("Aluno6", TipoUsuario.ALUNO));
+
+        assertEquals(5, fila.tamanho());
+    }
+
+    // TDD15 - R6: prioridade nao permite exceder a capacidade.
+    @Test
+    void sextaReservaDeProfessorDeveSerRejeitada() {
+        FilaReservas fila = new FilaReservas();
+
+        for (int i = 1; i <= 5; i++) {
+            fila.reservar("Aluno" + i, TipoUsuario.ALUNO);
+        }
+
+        assertThrows(IllegalStateException.class,
+                () -> fila.reservar("Professor1", TipoUsuario.PROFESSOR));
+
+        assertEquals(5, fila.tamanho());
+    }
+
+    // TDD16 - R6: remover uma reserva libera espaco.
+    @Test
+    void removerReservaDeveLiberarEspaco() {
+        FilaReservas fila = new FilaReservas();
+
+        for (int i = 1; i <= 5; i++) {
+            fila.reservar("Aluno" + i, TipoUsuario.ALUNO);
+        }
+
+        assertEquals(Optional.of("Aluno1"), fila.proximo());
+
+        fila.reservar("Aluno6", TipoUsuario.ALUNO);
+
+        assertEquals(5, fila.tamanho());
+    }
+
 }
