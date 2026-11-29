@@ -43,3 +43,30 @@ mvn test
 ```
 
 **Requisito:** JDK 17 ou superior.
+
+## Fase 3 — TDD
+
+Implementação da classe `FilaReservas` utilizando desenvolvimento orientado a testes.
+
+### Documentação
+
+- [Documentação TDD](TDD.md)
+- [Registro de uso de inteligência artificial](USO-DE-IA.md)
+- [Implementação da fila de reservas](src/main/java/br/edu/biblioteca/FilaReservas.java)
+- [Testes da fila de reservas](src/test/java/br/edu/biblioteca/FilaReservasTest.java)
+
+### Executar somente os testes da fase 3
+
+```bash
+mvn clean "-Dtest=FilaReservasTest" test
+```
+
+Resultado final: 34 testes executados, 34 aprovados, nenhuma falha.
+
+### Executar todos os testes
+
+```bash
+mvn clean test
+```
+
+Resultado final: 164 testes executados, 110 aprovados e 54 falhas esperadas referentes aos defeitos identificados nas fases anteriores.

@@ -515,3 +515,54 @@ A cobertura de instruções e ramificações permaneceu em 100%, demonstrando qu
 A revisão das inconsistências identificadas nos testes originais também demonstrou que as respostas produzidas pela inteligência artificial precisam ser avaliadas criticamente.
 
 Conclui-se que a IA pode contribuir para o desenvolvimento e a documentação de atividades de teste de software, desde que suas sugestões sejam verificadas e utilizadas em conjunto com a especificação, a análise técnica e as evidências experimentais.
+
+---
+
+# Uso de inteligência artificial — Fase 3 (TDD)
+
+## Ferramenta utilizada
+
+ChatGPT, da OpenAI.
+
+## Finalidades de utilização
+
+A inteligência artificial foi utilizada como ferramenta de apoio durante o desenvolvimento da classe `FilaReservas`, auxiliando nas seguintes atividades:
+
+- Interpretação das regras de negócio.
+- Planejamento dos 34 casos de teste.
+- Geração de sugestões de código Java e testes JUnit.
+- Organização dos ciclos Red-Green-Refactor.
+- Sugestão de comandos Maven e Git.
+- Interpretação dos resultados de compilação e execução dos testes.
+- Refatoração dos métodos de validação e busca.
+- Elaboração da documentação da fase 3.
+
+## Processo de desenvolvimento
+
+Inicialmente, os ciclos TDD foram realizados individualmente, com a criação dos testes antes das respectivas implementações.
+
+Posteriormente, por decisão do integrante responsável pelo desenvolvimento, os ciclos passaram a agrupar regras relacionadas, reduzindo a quantidade de commits e execuções necessárias.
+
+Essa abordagem é menos granular que a realização de um ciclo individual para cada teste, mas preservou a criação dos testes antes das implementações correspondentes.
+
+A inteligência artificial também orientou a inclusão de testes complementares que já eram aprovados pelo código existente, sem introduzir falhas artificiais.
+
+## Verificação das sugestões
+
+Os códigos sugeridos foram inseridos no projeto pelo integrante responsável, que realizou as execuções locais do Maven e os commits no Git.
+
+Os resultados foram compartilhados com a ferramenta para análise e orientação das etapas seguintes.
+
+As sugestões de implementação e refatoração foram verificadas por meio dos testes automatizados.
+
+## Resultado final
+
+Após a refatoração, foram executados os testes das três fases do projeto.
+
+Dos 164 testes executados, 110 foram aprovados e 54 apresentaram falhas relacionadas às fases anteriores.
+
+Todos os 34 testes da classe `FilaReservasTest` foram aprovados.
+
+A inteligência artificial atuou como ferramenta de apoio à elaboração do código, dos testes e da documentação, enquanto a execução local, o versionamento e a verificação dos resultados foram realizados pelo integrante responsável.
+
+Os resultados locais não substituem os testes de aceitação do professor.
