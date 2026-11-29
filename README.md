@@ -44,6 +44,70 @@ mvn test
 
 **Requisito:** JDK 17 ou superior.
 
+## Fase 2 — Caixa-branca
+
+Análise estrutural do código-fonte da classe `RegrasBiblioteca`, utilizando técnicas de testes caixa-branca e a ferramenta JaCoCo.
+
+### Atividades realizadas
+
+- Análise do código-fonte fornecido pelo professor.
+- Elaboração dos grafos de fluxo de controle.
+- Cálculo da complexidade ciclomática.
+- Identificação de caminhos independentes.
+- Implementação de 23 testes adicionais de caixa-branca.
+- Identificação das causas dos defeitos encontrados.
+- Análise da cobertura inicial e final com JaCoCo.
+- Revisão dos testes da fase 1.
+
+### Métodos analisados
+
+- `multaCentavos`
+- `podeRenovar`
+- `multaTotalCentavos`
+
+### Documentação
+
+- [Documentação de caixa-branca](CAIXA-BRANCA.md)
+- [Plano de testes](PLANO-DE-TESTES.md)
+- [Registro de defeitos](DEFEITOS.md)
+- [Testes de caixa-branca](src/test/java/br/edu/biblioteca/RegrasBibliotecaCaixaBrancaTest.java)
+- [Registro de uso de inteligência artificial](USO-DE-IA.md)
+
+### Resultados ao final da fase 2
+
+| Indicador | Resultado |
+|---|---:|
+| Total de testes executados | 130 |
+| Testes aprovados | 76 |
+| Falhas esperadas | 54 |
+| Erros de execução | 0 |
+| Testes adicionais de caixa-branca | 23 |
+| Cobertura de instruções de RegrasBiblioteca | 100% |
+| Cobertura de branches de RegrasBiblioteca | 100% |
+
+As falhas identificadas correspondem aos defeitos presentes na implementação fornecida pelo professor, cujo código-fonte foi preservado.
+
+### Executar somente os testes de caixa-branca
+
+```bash
+mvn clean "-Dtest=RegrasBibliotecaCaixaBrancaTest" test
+```
+
+### Gerar o relatório de cobertura
+
+```bash
+mvn clean test
+```
+
+O relatório do JaCoCo é gerado em `target/site/jacoco/index.html`.
+
+### Evidências de cobertura
+
+- [Cobertura inicial — Geral](docs/evidencias/jacoco-inicial-geral.png)
+- [Cobertura inicial — RegrasBiblioteca](docs/evidencias/jacoco-inicial-regras-biblioteca.png)
+- [Cobertura final — Geral](docs/evidencias/jacoco-final-geral.png)
+- [Cobertura final — RegrasBiblioteca](docs/evidencias/jacoco-final-regras-biblioteca.png)
+
 ## Fase 3 — TDD
 
 Implementação da classe `FilaReservas` utilizando desenvolvimento orientado a testes.
