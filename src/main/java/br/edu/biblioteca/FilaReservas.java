@@ -63,4 +63,27 @@ public class FilaReservas {
 
         return Optional.of(reservas.remove(0).usuario());
     }
+
+    // R7 - Cancelar uma reserva existente.
+    public boolean cancelar(String usuario) {
+        for (int i = 0; i < reservas.size(); i++) {
+            if (reservas.get(i).usuario().equals(usuario)) {
+                reservas.remove(i);
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    // R8 - Consultar a posicao do usuario.
+    public int posicao(String usuario) {
+        for (int i = 0; i < reservas.size(); i++) {
+            if (reservas.get(i).usuario().equals(usuario)) {
+                return i + 1;
+            }
+        }
+
+        return 0;
+    }
 }
