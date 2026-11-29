@@ -337,4 +337,102 @@ class FilaReservasTest {
         assertEquals(1, fila.posicao("Bruno"));
     }
 
+    // TDD25 - Reservar com usuario nulo.
+    @Test
+    void reservarUsuarioNuloDeveLancarExcecao() {
+        FilaReservas fila = new FilaReservas();
+
+        assertThrows(IllegalArgumentException.class,
+                () -> fila.reservar(null, TipoUsuario.ALUNO));
+
+        assertEquals(0, fila.tamanho());
+    }
+
+    // TDD26 - Reservar com usuario vazio.
+    @Test
+    void reservarUsuarioVazioDeveLancarExcecao() {
+        FilaReservas fila = new FilaReservas();
+
+        assertThrows(IllegalArgumentException.class,
+                () -> fila.reservar("", TipoUsuario.ALUNO));
+
+        assertEquals(0, fila.tamanho());
+    }
+
+    // TDD27 - Reservar com usuario em branco.
+    @Test
+    void reservarUsuarioEmBrancoDeveLancarExcecao() {
+        FilaReservas fila = new FilaReservas();
+
+        assertThrows(IllegalArgumentException.class,
+                () -> fila.reservar("   ", TipoUsuario.ALUNO));
+
+        assertEquals(0, fila.tamanho());
+    }
+
+    // TDD28 - Reservar com tipo nulo.
+    @Test
+    void reservarTipoNuloDeveLancarExcecao() {
+        FilaReservas fila = new FilaReservas();
+
+        assertThrows(IllegalArgumentException.class,
+                () -> fila.reservar("Ana", null));
+
+        assertEquals(0, fila.tamanho());
+    }
+
+    // TDD29 - Cancelar usuario nulo.
+    @Test
+    void cancelarUsuarioNuloDeveLancarExcecao() {
+        FilaReservas fila = new FilaReservas();
+
+        assertThrows(IllegalArgumentException.class,
+                () -> fila.cancelar(null));
+    }
+
+    // TDD30 - Cancelar usuario vazio.
+    @Test
+    void cancelarUsuarioVazioDeveLancarExcecao() {
+        FilaReservas fila = new FilaReservas();
+
+        assertThrows(IllegalArgumentException.class,
+                () -> fila.cancelar(""));
+    }
+
+    // TDD31 - Cancelar usuario em branco.
+    @Test
+    void cancelarUsuarioEmBrancoDeveLancarExcecao() {
+        FilaReservas fila = new FilaReservas();
+
+        assertThrows(IllegalArgumentException.class,
+                () -> fila.cancelar("   "));
+    }
+
+    // TDD32 - Consultar posicao de usuario nulo.
+    @Test
+    void posicaoUsuarioNuloDeveLancarExcecao() {
+        FilaReservas fila = new FilaReservas();
+
+        assertThrows(IllegalArgumentException.class,
+                () -> fila.posicao(null));
+    }
+
+    // TDD33 - Consultar posicao de usuario vazio.
+    @Test
+    void posicaoUsuarioVazioDeveLancarExcecao() {
+        FilaReservas fila = new FilaReservas();
+
+        assertThrows(IllegalArgumentException.class,
+                () -> fila.posicao(""));
+    }
+
+    // TDD34 - Consultar posicao de usuario em branco.
+    @Test
+    void posicaoUsuarioEmBrancoDeveLancarExcecao() {
+        FilaReservas fila = new FilaReservas();
+
+        assertThrows(IllegalArgumentException.class,
+                () -> fila.posicao("   "));
+    }
+
 }
