@@ -7,6 +7,8 @@ import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 
 class FilaReservasTest {
 
@@ -220,6 +222,119 @@ class FilaReservasTest {
         fila.reservar("Aluno6", TipoUsuario.ALUNO);
 
         assertEquals(5, fila.tamanho());
+    }
+
+    // TDD17 - R7: cancelar usuario existente retorna true.
+    @Test
+    void cancelarUsuarioExistenteDeveRetornarTrue() {
+        FilaReservas fila = new FilaReservas();
+
+        fila.reservar("Ana", TipoUsuario.ALUNO);
+
+        assertTrue(fila.cancelar("Ana"));
+    }
+
+    // TDD18 - R7: cancelar reduz o tamanho da fila.
+    @Test
+    void cancelarDeveReduzirTamanho() {
+        FilaReservas fila = new FilaReservas();
+
+        fila.reservar("Ana", TipoUsuario.ALUNO);
+        fila.reservar("Bruno", TipoUsuario.ALUNO);
+
+        fila.cancelar("Ana");
+
+        assertEquals(1, fila.tamanho());
+    }
+
+    // TDD19 - R7: cancelar usuario inexistente retorna false.
+    @Test
+    void cancelarUsuarioInexistenteDeveRetornarFalse() {
+        FilaReservas fila = new FilaReservas();
+
+        fila.reservar("Ana", TipoUsuario.ALUNO);
+
+        assertFalse(fila.cancelar("Bruno"));
+        assertEquals(1, fila.tamanho());
+    }
+
+    // TDD20 - R7: cancelar preserva a ordem da fila.
+    @Test
+    void cancelarDevePreservarOrdemDaFila() {
+        FilaReservas fila = new FilaReservas();
+
+        fila.reservar("Ana", TipoUsuario.ALUNO);
+        fila.reservar("Bruno", TipoUsuario.ALUNO);
+        fila.reservar("Carlos", TipoUsuario.PROFESSOR);
+        fila.reservar("Daniel", TipoUsuario.ALUNO);
+
+        assertTrue(fila.cancelar("Bruno"));
+
+        assertEquals(Optional.of("Carlos"), fila.proximo());
+        assertEquals(Optional.of("Ana"), fila.proximo());
+        assertEquals(Optional.of("Daniel"), fila.proximo());
+        assertEquals(Optional.empty(), fila.proximo());
+    }
+
+    // TDD21 - R8: primeira posicao comeca em 1.
+    @Test
+    void primeiroUsuarioDeveTerPosicaoUm() {
+        FilaReservas fila = new FilaReservas();
+
+        fila.reservar("Ana", TipoUsuario.ALUNO);
+
+        assertEquals(1, fila.posicao("Ana"));
+    }
+
+    // TDD22 - R8: usuario inexistente possui posicao zero.
+    @Test
+    void usuarioInexistenteDeveTerPosicaoZero() {
+        FilaReservas fila = new FilaReservas();
+
+        assertEquals(0, fila.posicao("Ana"));
+
+        fila.reservar("Bruno", TipoUsuario.ALUNO);
+
+        assertEquals(0, fila.posicao("Ana"));
+    }
+
+    // TDD23 - R8: posicoes respeitam a prioridade.
+    @Test
+    void posicoesDevemRespeitarPrioridade() {
+        FilaReservas fila = new FilaReservas();
+
+        fila.reservar("Ana", TipoUsuario.ALUNO);
+        fila.reservar("Bruno", TipoUsuario.ALUNO);
+        fila.reservar("Carlos", TipoUsuario.PROFESSOR);
+        fila.reservar("Daniel", TipoUsuario.PROFESSOR);
+
+        assertEquals(1, fila.posicao("Carlos"));
+        assertEquals(2, fila.posicao("Daniel"));
+        assertEquals(3, fila.posicao("Ana"));
+        assertEquals(4, fila.posicao("Bruno"));
+
+        assertEquals(4, fila.tamanho());
+    }
+
+    // TDD24 - R8: posicoes mudam apos remocoes.
+    @Test
+    void posicoesDevemSerAtualizadasAposRemocao() {
+        FilaReservas fila = new FilaReservas();
+
+        fila.reservar("Ana", TipoUsuario.ALUNO);
+        fila.reservar("Bruno", TipoUsuario.ALUNO);
+        fila.reservar("Carlos", TipoUsuario.PROFESSOR);
+
+        assertEquals(Optional.of("Carlos"), fila.proximo());
+
+        assertEquals(0, fila.posicao("Carlos"));
+        assertEquals(1, fila.posicao("Ana"));
+        assertEquals(2, fila.posicao("Bruno"));
+
+        assertTrue(fila.cancelar("Ana"));
+
+        assertEquals(0, fila.posicao("Ana"));
+        assertEquals(1, fila.posicao("Bruno"));
     }
 
 }
