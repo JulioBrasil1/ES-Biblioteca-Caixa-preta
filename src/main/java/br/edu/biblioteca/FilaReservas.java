@@ -16,6 +16,16 @@ public class FilaReservas {
 
     public void reservar(String usuario, TipoUsuario tipo) {
 
+        if (usuario == null || usuario.isBlank()) {
+            throw new IllegalArgumentException(
+                    "Usuario obrigatorio");
+        }
+
+        if (tipo == null) {
+            throw new IllegalArgumentException(
+                    "Tipo de usuario obrigatorio");
+        }
+
         // R4 - Visitantes nao podem reservar.
         if (tipo == TipoUsuario.VISITANTE) {
             throw new IllegalStateException(
@@ -66,6 +76,12 @@ public class FilaReservas {
 
     // R7 - Cancelar uma reserva existente.
     public boolean cancelar(String usuario) {
+
+        if (usuario == null || usuario.isBlank()) {
+            throw new IllegalArgumentException(
+                    "Usuario obrigatorio");
+        }
+
         for (int i = 0; i < reservas.size(); i++) {
             if (reservas.get(i).usuario().equals(usuario)) {
                 reservas.remove(i);
@@ -78,6 +94,12 @@ public class FilaReservas {
 
     // R8 - Consultar a posicao do usuario.
     public int posicao(String usuario) {
+
+        if (usuario == null || usuario.isBlank()) {
+            throw new IllegalArgumentException(
+                    "Usuario obrigatorio");
+        }
+
         for (int i = 0; i < reservas.size(); i++) {
             if (reservas.get(i).usuario().equals(usuario)) {
                 return i + 1;
